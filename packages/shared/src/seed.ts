@@ -1,4 +1,5 @@
 import { containsBannedContent } from "./answer.js";
+import { realCharacterImages, realCoverImages } from "./real-images.js";
 import type { Character, ImageAsset, Question, QuestionAnswer, SeedData, Subject } from "./types.js";
 
 type SubjectSeed = {
@@ -27,14 +28,6 @@ type FillGroup = {
   difficulty?: "easy" | "normal" | "hard";
 };
 
-const palette = [
-  ["#f4f0de", "#5f8f7b", "#d98265", "#243b35"],
-  ["#e8f0e4", "#547c92", "#e2b15f", "#283b4a"],
-  ["#f1e8d8", "#6f8f72", "#c86f5e", "#3b4336"],
-  ["#e9f1ef", "#7a6ea8", "#e0a35c", "#2f3044"],
-  ["#f5eddc", "#4d8b8a", "#d46a7d", "#263f43"],
-];
-
 function hashText(value: string) {
   let hash = 2166136261;
   for (const char of value) {
@@ -44,30 +37,9 @@ function hashText(value: string) {
   return Math.abs(hash >>> 0);
 }
 
-function svgImage(kind: "cover" | "character" | "screenshot" | "crop", slug: string) {
-  const hash = hashText(`${kind}:${slug}`);
-  const colors = palette[hash % palette.length];
-  const accentX = 80 + (hash % 430);
-  const accentY = 70 + ((hash >> 4) % 300);
-  const eye = 180 + ((hash >> 8) % 90);
-  const characterShape =
-    kind === "character"
-      ? `<circle cx="320" cy="155" r="72" fill="${colors[1]}"/><path d="M170 420c38-102 96-154 150-154s112 52 150 154z" fill="${colors[2]}"/><circle cx="${eye}" cy="150" r="11" fill="${colors[3]}"/><circle cx="${640 - eye}" cy="150" r="11" fill="${colors[3]}"/>`
-      : "";
-  const screenshotShape =
-    kind === "screenshot"
-      ? `<path d="M0 360 C130 270 230 310 350 230 S520 170 640 250 L640 480 L0 480 Z" fill="${colors[1]}"/><rect x="70" y="80" width="210" height="135" rx="18" fill="${colors[2]}" opacity=".9"/><circle cx="${accentX}" cy="${accentY}" r="42" fill="${colors[3]}" opacity=".42"/>`
-      : "";
-  const cropShape =
-    kind === "crop"
-      ? `<rect x="110" y="170" width="420" height="150" rx="24" fill="${colors[1]}"/><rect x="160" y="200" width="84" height="100" rx="12" fill="${colors[2]}"/><rect x="278" y="200" width="84" height="100" rx="12" fill="${colors[3]}" opacity=".76"/><rect x="396" y="200" width="84" height="100" rx="12" fill="${colors[2]}"/>`
-      : "";
-  const coverShape =
-    kind === "cover"
-      ? `<rect x="170" y="60" width="300" height="360" rx="18" fill="${colors[1]}"/><path d="M205 360 L320 115 L435 360 Z" fill="${colors[2]}" opacity=".86"/><circle cx="320" cy="220" r="58" fill="${colors[3]}" opacity=".5"/>`
-      : "";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480"><rect width="640" height="480" fill="${colors[0]}"/><circle cx="${accentX}" cy="${accentY}" r="118" fill="${colors[1]}" opacity=".18"/><path d="M40 430 C160 350 225 460 340 370 S520 330 600 415" stroke="${colors[3]}" stroke-width="18" stroke-linecap="round" fill="none" opacity=".16"/>${coverShape}${characterShape}${screenshotShape}${cropShape}</svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+function realImage(kind: "cover" | "character" | "screenshot" | "crop", slug: string, offset = 0) {
+  const pool = kind === "character" ? realCharacterImages : realCoverImages;
+  return pool[(hashText(`${kind}:${slug}`) + offset) % pool.length];
 }
 
 const subjectsBase: SubjectSeed[] = [
@@ -301,7 +273,7 @@ function makeCharacters(subjects: Subject[]): Character[] {
       subjectId: character.subjectId,
       name: character.name,
       aliases: character.aliases,
-      imageUrl: svgImage("character", `${character.name}-${character.subjectId}`),
+      imageUrl: realImage("character", `${character.name}-${character.subjectId}`),
       attributes: character.attributes,
       isOrdinaryHuman: character.ordinary,
       isLongHairedMale: character.attributes.includes("long-haired-male"),
@@ -314,15 +286,15 @@ function makeCharacters(subjects: Subject[]): Character[] {
 function makeImages(subjects: Subject[], characters: Character[]): ImageAsset[] {
   return [
     ...subjects.flatMap((subject) => [
-      { id: `cover-${subject.id}`, url: svgImage("cover", subject.titleCn), kind: "cover" as const, source: "inline-svg", subjectId: subject.id },
-      { id: `shot-${subject.id}`, url: svgImage("screenshot", `${subject.titleCn}-scene`), kind: "screenshot" as const, source: "inline-svg", subjectId: subject.id },
-      { id: `crop-${subject.id}`, url: svgImage("crop", `${subject.titleCn}-prop-closeup`), kind: "crop" as const, source: "inline-svg", subjectId: subject.id },
+      { id: `cover-${subject.id}`, url: realImage("cover", subject.titleCn), kind: "cover" as const, source: "bangumi-remote", subjectId: subject.id },
+      { id: `shot-${subject.id}`, url: realImage("screenshot", `${subject.titleCn}-scene`, 1), kind: "screenshot" as const, source: "bangumi-remote", subjectId: subject.id },
+      { id: `crop-${subject.id}`, url: realImage("crop", `${subject.titleCn}-prop-closeup`, 2), kind: "crop" as const, source: "bangumi-remote", subjectId: subject.id },
     ]),
     ...characters.map((character) => ({
       id: `char-${character.id}`,
       url: character.imageUrl,
       kind: "character" as const,
-      source: "inline-svg",
+      source: "bangumi-remote",
       subjectId: character.subjectId,
       characterId: character.id,
     })),
@@ -336,9 +308,77 @@ function makeAnswerEntriesFromSubjects(subjects: Subject[], tagList: string[], l
     .map((subject) => [subject.titleCn, subject.aliases, subject.id]);
 }
 
-function makeFillQuestions(subjects: Subject[]): Question[] {
-  const questions: Question[] = [];
-  const groups: FillGroup[] = [
+function makeAnswerEntriesFromCharacters(characters: Character[], predicate: (character: Character) => boolean, limit = 12): AnswerSeed[] {
+  return characters
+    .filter(predicate)
+    .slice(0, limit)
+    .map((character) => [character.name, character.aliases, character.subjectId]);
+}
+
+function makeGeneratedSubjectGroups(subjects: Subject[]): FillGroup[] {
+  const subjectPrompts = [
+    { tag: "normal-world", tags: ["normal-world"], prompt: "说出 5 部故事舞台接近现实、没有把超能力当作主规则的动画。", difficulty: "easy" as const },
+    { tag: "supernatural", tags: ["supernatural"], prompt: "说出 5 部世界观里存在灵异、魔法、异能或其他超常规则的动画。" },
+    { tag: "battle-supernatural", tags: ["battle", "supernatural"], prompt: "说出 5 部战斗体系依赖超自然能力的动画。" },
+    { tag: "normal-music", tags: ["music", "normal-world"], prompt: "说出 5 部主要舞台接近现实、以音乐或乐队活动为核心的动画。" },
+    { tag: "normal-food-life", tags: ["normal-world"], prompt: "说出 5 部现实世界观里日常、食物或生活细节占比很高的动画。" },
+    { tag: "season-title", tags: ["season-title"], prompt: "说出 5 个标题中带有春、夏、秋或冬的动画名称，每部算一个。", difficulty: "easy" as const },
+    { tag: "live-action-before-anime", tags: ["live-action-before-anime"], prompt: "说出 5 个改编真人影视作品比改编动画更早的漫画。", difficulty: "hard" as const },
+    { tag: "spirit", tags: ["spirit"], prompt: "说出 5 部妖怪、灵体或不可见存在会直接推动剧情的动画。" },
+    { tag: "weird", tags: ["weird"], prompt: "说出 5 部气质偏实验、怪异或意识流的动画。", difficulty: "hard" as const },
+    { tag: "mecha", tags: ["mecha"], prompt: "说出 5 部机体、驾驶员或巨大兵器明显影响剧情的动画。" },
+    { tag: "normal-sports", tags: ["sports", "normal-world"], prompt: "说出 5 部世界观基本正常、以竞技或技能比赛为核心的动画。" },
+    { tag: "quiet", tags: ["quiet"], prompt: "说出 5 部叙事节奏偏安静、重视氛围和余韵的动画。" },
+    { tag: "club", tags: ["club"], prompt: "说出 5 部学校社团或固定小团体活动很重要的动画。" },
+    { tag: "comedy", tags: ["comedy"], prompt: "说出 5 部喜剧表达强、经常靠角色互动制造笑点的动画。" },
+    { tag: "mystery", tags: ["mystery"], prompt: "说出 5 部谜团、调查或悬疑结构占重要位置的动画。" },
+    { tag: "high-score", tags: [], prompt: "说出 5 部 Bangumi 评分在 7.5 以上、口碑相对稳定的动画。", scoreMin: 7.5 },
+    { tag: "mid-score", tags: [], prompt: "说出 5 部 Bangumi 评分在 5.0 以上但不属于满分神作讨论核心的动画。", scoreMin: 5.0, scoreMax: 8.1 },
+    { tag: "normal-adult", tags: ["normal-world"], prompt: "说出 5 部更接近成年生活、职业压力或社会关系的现实向动画。" },
+    { tag: "fantasy-supernatural", tags: ["fantasy", "supernatural"], prompt: "说出 5 部奇幻设定与冒险、种族或异世界规则相关的动画。" },
+    { tag: "school-supernatural", tags: ["school", "supernatural"], prompt: "说出 5 部校园框架下仍存在异常事件或超常规则的动画。" },
+  ];
+
+  return subjectPrompts
+    .map((item) => ({
+      tag: item.tag,
+      prompt: item.prompt,
+      answers: subjects
+        .filter((subject) => item.tags.every((tag) => subject.tags.includes(tag)))
+        .filter((subject) => item.scoreMin === undefined || subject.score >= item.scoreMin)
+        .filter((subject) => item.scoreMax === undefined || subject.score <= item.scoreMax)
+        .slice(0, 12)
+        .map((subject) => [subject.titleCn, subject.aliases, subject.id] as AnswerSeed),
+      difficulty: item.difficulty ?? ("normal" as const),
+    }))
+    .filter((group) => group.answers.length >= 5);
+}
+
+function makeGeneratedCharacterGroups(characters: Character[]): FillGroup[] {
+  const characterPrompts = [
+    { tag: "ordinary-human", prompt: "说出 5 位来自不同作品、没有特殊能力的普通人角色。", predicate: (character: Character) => character.isOrdinaryHuman === true, difficulty: "easy" as const },
+    { tag: "long-haired-male", prompt: "说出 5 位长发的男性动画角色。", predicate: (character: Character) => character.isLongHairedMale === true },
+    { tag: "eye-power", prompt: "说出 5 位来自不同作品、眼睛有特殊能力的动画角色。", predicate: (character: Character) => character.hasEyePower === true },
+    { tag: "masochist", prompt: "说出 5 个属性包含抖 M 的动画角色。", predicate: (character: Character) => character.isMasochist === true, difficulty: "hard" as const },
+    { tag: "ability-user", prompt: "说出 5 位能力、魔术、忍术或异能会影响战斗方式的动画角色。", predicate: (character: Character) => character.isOrdinaryHuman !== true },
+    { tag: "normal-club-member", prompt: "说出 5 位主要出现在社团、学校或现实生活场景中的普通角色。", predicate: (character: Character) => character.isOrdinaryHuman === true },
+    { tag: "distinct-work-character", prompt: "说出 5 位来自不同作品、能凭名字明确指向作品的动画角色。", predicate: (_character: Character) => true, difficulty: "easy" as const },
+    { tag: "supernatural-role", prompt: "说出 5 位所在作品包含超自然规则、本人也不是纯路人的角色。", predicate: (character: Character) => character.isOrdinaryHuman !== true },
+    { tag: "body-sex-change", prompt: "说出 5 位来自不同作品的、在肉体意义上既当过男人又当过女人的动画角色。", predicate: (character: Character) => character.attributes.includes("body-sex-change"), difficulty: "hard" as const },
+  ];
+
+  return characterPrompts
+    .map((item) => ({
+      tag: item.tag,
+      prompt: item.prompt,
+      answers: makeAnswerEntriesFromCharacters(characters, item.predicate),
+      difficulty: item.difficulty ?? ("normal" as const),
+    }))
+    .filter((group) => group.answers.length >= 5);
+}
+
+function makeFillQuestions(subjects: Subject[], characters: Character[]): Question[] {
+  const baseGroups: FillGroup[] = [
     ...curatedFillGroups,
     ...generatedFillThemes.map((theme) => ({
       tag: theme.tag,
@@ -346,51 +386,49 @@ function makeFillQuestions(subjects: Subject[]): Question[] {
       answers: makeAnswerEntriesFromSubjects(subjects, theme.subjectTags),
       difficulty: "normal" as const,
     })),
+    ...makeGeneratedSubjectGroups(subjects),
+    ...makeGeneratedCharacterGroups(characters),
   ].filter((group) => group.answers.length >= 5);
 
-  const phrasings = [
+  const fillPromptKey = (prompt: string) => prompt.replace(/[，。、！？：:,.!?\s]/g, "");
+  const uniqueGroups = baseGroups.filter(
+    (group, index, groups) => groups.findIndex((item) => item.tag === group.tag || fillPromptKey(item.prompt) === fillPromptKey(group.prompt)) === index,
+  );
+  const questions: Question[] = [];
+  const promptAngles = [
     (prompt: string) => prompt,
-    (prompt: string) => `${prompt} 可以写中文名、简称或常见外号。`,
-    (prompt: string) => `${prompt} 每个作品或角色只计一次。`,
-    (prompt: string) => `${prompt} 不要求完整官方译名，但要能明确指向答案。`,
-    (prompt: string) => `${prompt} 尽量给出来自不同作品的答案。`,
-    (prompt: string) => `${prompt} 请把答案用逗号、顿号或换行隔开。`,
-    (prompt: string) => `${prompt} 可写角色名，也可写能唯一识别的通称。`,
-    (prompt: string) => `${prompt} 只要能命中别名库即可计入。`,
-    (prompt: string) => `${prompt} 同一答案重复出现不会重复计分。`,
-    (prompt: string) => `${prompt} 请优先写动画观众常用的中文称呼。`,
-    (prompt: string) => `${prompt} 可以混用作品名、角色外号和通行简称。`,
-    (prompt: string) => `${prompt} 请不要写同一作品里的多个近似答案凑数。`,
-    (prompt: string) => `${prompt} 如果写日文罗马字或英文常用名，也会尽量匹配。`,
-    (prompt: string) => `${prompt} 这题按命中的唯一标准答案数量计分。`,
-    (prompt: string) => `${prompt} 请写出你最确定的 5 个以上答案。`,
-    (prompt: string) => `${prompt} 答案库会接受常见简称，但不会重复计算同义答案。`,
-    (prompt: string) => `${prompt} 可以从老番、新番和剧场版里混合选择。`,
-    (prompt: string) => `${prompt} 请优先写动画相关称呼，不要写过宽泛描述。`,
-    (prompt: string) => `${prompt} 这题偏知识储备，允许写超过 5 个提高命中率。`,
-    (prompt: string) => `${prompt} 请把每个答案写成能被明确识别的名称。`,
-    (prompt: string) => `${prompt} 如果不确定全名，可以写常用简称或角色外号。`,
-    (prompt: string) => `${prompt} 只要答案指向明确，标点差异不会影响判定。`,
+    (prompt: string) => `限定答案要能被常用中文名、简称或外号明确指向：${prompt.replace(/^说出\s*/, "列举 ")}`,
+    (prompt: string) => `从作品设定和角色属性判断，${prompt.replace(/^说出\s*/, "写出 ")}`,
+    (prompt: string) => `不要只写同一部作品里的近似答案，${prompt.replace(/^说出\s*/, "给出 ")}`,
+    (prompt: string) => `按动画观众常用称呼作答，${prompt.replace(/^说出\s*/, "列出 ")}`,
+    (prompt: string) => `这题更偏知识储备，${prompt.replace(/^说出\s*/, "写出 ")}`,
   ];
+  const expandedGroups = promptAngles.flatMap((makePrompt, angleIndex) =>
+    uniqueGroups.map((group) => ({
+      ...group,
+      tag: `${group.tag}-angle-${angleIndex}`,
+      prompt: makePrompt(group.prompt),
+    })),
+  );
 
   for (let index = 0; questions.length < 120; index += 1) {
-    const group = groups[index % groups.length];
-    const round = Math.floor(index / groups.length);
-    const prompt = phrasings[round % phrasings.length](group.prompt);
-    const answerOffset = round % Math.max(1, group.answers.length);
+    const group = expandedGroups[index % expandedGroups.length];
+    const answerOffset = index % Math.max(1, group.answers.length);
     const rotatedAnswers = [...group.answers.slice(answerOffset), ...group.answers.slice(0, answerOffset)];
+    const prompt = group.prompt;
+
     questions.push({
-      id: `fill-${group.tag}-${round}`,
+      id: `fill-${String(index + 1).padStart(3, "0")}-${group.tag}`,
       type: "fill",
       prompt,
-      difficulty: group.difficulty ?? (round % 5 === 0 ? "easy" : round % 3 === 0 ? "hard" : "normal"),
+      difficulty: group.difficulty ?? (index % 5 === 0 ? "easy" : index % 3 === 0 ? "hard" : "normal"),
       tags: ["new-fill", group.tag],
       enabled: true,
       points: 1,
       requiredCount: 5,
       source: "curated-seed",
       answers: rotatedAnswers.map(([text, aliases, answerGroup], answerIndex) =>
-        answer(`ans-${group.tag}-${round}-${answerIndex}`, text, aliases, answerGroup, subjects.find((subject) => subject.id === answerGroup)?.id),
+        answer(`ans-${group.tag}-${index}-${answerIndex}`, text, aliases, answerGroup, subjects.find((subject) => subject.id === answerGroup)?.id),
       ),
       choices: [],
     });
@@ -485,7 +523,7 @@ function makeChoiceQuestions(subjects: Subject[], characters: Character[]): Ques
         source: "curated-seed",
         answers: [],
         choices: [...correct, ...wrong].slice(0, 8).map((subject, choiceIndex) =>
-          choice(`choice-card-${index}-${choiceIndex}`, svgImage("crop", `${subject.titleCn}-playing-cards-hand-${index}`), "crop", correct.some((item) => item.id === subject.id), subject.id),
+          choice(`choice-card-${index}-${choiceIndex}`, realImage("crop", `${subject.titleCn}-playing-cards-hand-${index}`, choiceIndex), "crop", correct.some((item) => item.id === subject.id), subject.id),
         ),
       });
     } else if (family === 2) {
@@ -503,7 +541,7 @@ function makeChoiceQuestions(subjects: Subject[], characters: Character[]): Ques
         source: "curated-seed",
         answers: [],
         choices: [...correct, ...wrong].slice(0, 8).map((subject, choiceIndex) =>
-          choice(`choice-score-${index}-${choiceIndex}`, svgImage("screenshot", `${subject.titleCn}-recognizable-scene-${index}`), "screenshot", correct.some((item) => item.id === subject.id), subject.id),
+          choice(`choice-score-${index}-${choiceIndex}`, realImage("screenshot", `${subject.titleCn}-recognizable-scene-${index}`, choiceIndex), "screenshot", correct.some((item) => item.id === subject.id), subject.id),
         ),
       });
     } else {
@@ -521,7 +559,7 @@ function makeChoiceQuestions(subjects: Subject[], characters: Character[]): Ques
         source: "curated-seed",
         answers: [],
         choices: [...correct, ...wrong].slice(0, 8).map((subject, choiceIndex) =>
-          choice(`choice-music-${index}-${choiceIndex}`, svgImage("crop", `${subject.titleCn}-instrument-stage-${index}`), "crop", correct.some((item) => item.id === subject.id), subject.id),
+          choice(`choice-music-${index}-${choiceIndex}`, realImage("crop", `${subject.titleCn}-instrument-stage-${index}`, choiceIndex), "crop", correct.some((item) => item.id === subject.id), subject.id),
         ),
       });
     }
@@ -559,7 +597,7 @@ function makePixelQuestions(subjects: Subject[]): Question[] {
       source: "curated-seed",
       answers: [answer(`pixel-answer-${subject.id}`, subject.titleCn, subject.aliases, subject.id, subject.id)],
       choices: [],
-      imageUrl: svgImage(index % 3 === 0 ? "character" : "screenshot", `${subject.titleCn}-pixel-${index}`),
+      imageUrl: realImage(index % 3 === 0 ? "character" : "screenshot", `${subject.titleCn}-pixel-${index}`),
     });
   }
   return questions;
@@ -580,7 +618,7 @@ export function createSeedData(): SeedData {
   const characters = makeCharacters(subjects);
   const images = makeImages(subjects, characters);
   const questions = [
-    ...makeFillQuestions(subjects),
+    ...makeFillQuestions(subjects, characters),
     ...makeChoiceQuestions(subjects, characters),
     ...makePixelQuestions(subjects),
   ].filter((question) => !containsBannedContent(question));
