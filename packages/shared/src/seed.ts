@@ -153,7 +153,7 @@ const characterBase: CharacterSeed[] = [
   { id: "chiyo", subjectId: "nozaki", name: "佐仓千代", aliases: ["千代"], attributes: ["masochist"], ordinary: false },
 ];
 
-const curatedFillGroups: FillGroup[] = [
+const referenceFillGroups: FillGroup[] = [
   {
     tag: "body-sex-change",
     prompt: "说出 5 位来自不同作品的、在肉体意义上既当过男人又当过女人的动画角色。",
@@ -163,7 +163,7 @@ const curatedFillGroups: FillGroup[] = [
       ["藤咲凪彦", ["藤咲抚子", "守护甜心"], "shugo-chara"],
       ["漆原琉华", ["琉华子", "Steins;Gate"], "steins-gate"],
       ["恩维", ["Envy", "钢之炼金术师"], "fullmetal"],
-      ["鸟羽美波", ["我要成为双马尾", "肯普法"], "kampfer"],
+      ["鸟羽美波", ["肯普法", "Kampfer"], "kampfer"],
     ],
     difficulty: "hard",
   },
@@ -235,15 +235,27 @@ const curatedFillGroups: FillGroup[] = [
   },
 ];
 
-const generatedFillThemes = [
-  { tag: "normal-music", prompt: "说出 5 部主要舞台接近现实、以音乐或乐队活动为核心的动画。", subjectTags: ["music", "normal-world"] },
-  { tag: "normal-sports", prompt: "说出 5 部世界观基本正常、以竞技或技能比赛为核心的动画。", subjectTags: ["sports", "normal-world"] },
-  { tag: "workplace", prompt: "说出 5 部把职业现场或成人工作压力放到叙事核心的动画。", subjectTags: ["work", "normal-world"] },
-  { tag: "quiet-spirit", prompt: "说出 5 部妖怪或灵异存在重要，但整体节奏偏安静的动画。", subjectTags: ["spirit"] },
-  { tag: "mecha-heavy", prompt: "说出 5 部机体、驾驶员或巨大兵器明显影响剧情的动画。", subjectTags: ["mecha"] },
-  { tag: "weird-experiment", prompt: "说出 5 部气质偏实验、怪异或意识流的动画。", subjectTags: ["weird"] },
-  { tag: "battle-supernatural", prompt: "说出 5 部战斗体系依赖超自然能力的动画。", subjectTags: ["battle", "supernatural"] },
-  { tag: "normal-food-life", prompt: "说出 5 部现实世界观里日常、社团、职业或生活细节占比很高的动画。", subjectTags: ["normal-world"] },
+const listingPromptStyles = [
+  (prompt: string) => `${prompt} 先写下你第一时间想到的名字。`,
+  (prompt: string) => `给你 10 秒钟，${prompt.replace(/^说出\s*/, "写出 ")} 哪一个最先浮现？`,
+  (prompt: string) => `不搜索，凭第一反应，${prompt.replace(/^说出\s*/, "列举 ")}`,
+  (prompt: string) => `${prompt} 可以写中文名、简称或常见外号。`,
+  (prompt: string) => `${prompt} 哪个答案是你最先想到的？`,
+  (prompt: string) => `先写最确定的，再补足到 5 个：${prompt}`,
+  (prompt: string) => `${prompt} 不需要解释出处，只要名称能明确指向答案。`,
+  (prompt: string) => `按动画观众常用叫法作答，${prompt.replace(/^说出\s*/, "写出 ")}`,
+  (prompt: string) => `${prompt} 如果有外号或简称，也可以直接写。`,
+  (prompt: string) => `从你记得最清楚的角色或作品开始，${prompt.replace(/^说出\s*/, "列出 ")}`,
+  (prompt: string) => `${prompt} 其中哪一个你现在还有画面感？`,
+  (prompt: string) => `不要纠结完整官方译名，${prompt.replace(/^说出\s*/, "给出 ")}`,
+  (prompt: string) => `${prompt} 同一个标准答案重复写只算一次。`,
+  (prompt: string) => `请从不同作品和常见称呼里回忆，${prompt.replace(/^说出\s*/, "写出 ")}`,
+  (prompt: string) => `${prompt} 你脑海里先跳出来的是哪一个？`,
+  (prompt: string) => `把最有把握的 5 个写出来：${prompt}`,
+  (prompt: string) => `${prompt} 标点、空格和常见简称不会影响判断。`,
+  (prompt: string) => `按你平时会怎么称呼它来写，${prompt.replace(/^说出\s*/, "列举 ")}`,
+  (prompt: string) => `${prompt} 不要求排序，先想到哪个就先写哪个。`,
+  (prompt: string) => `回忆一下你看过或听过的作品，${prompt.replace(/^说出\s*/, "写出 ")}`,
 ];
 
 function answer(id: string, text: string, aliases: readonly string[], group: string, subjectId?: string, characterId?: string): QuestionAnswer {
@@ -302,134 +314,27 @@ function makeImages(subjects: Subject[], characters: Character[]): ImageAsset[] 
   ];
 }
 
-function makeAnswerEntriesFromSubjects(subjects: Subject[], tagList: string[], limit = 12): AnswerSeed[] {
-  return subjects
-    .filter((subject) => tagList.every((tag) => subject.tags.includes(tag)))
-    .slice(0, limit)
-    .map((subject) => [subject.titleCn, subject.aliases, subject.id]);
-}
-
-function makeAnswerEntriesFromCharacters(characters: Character[], predicate: (character: Character) => boolean, limit = 12): AnswerSeed[] {
-  return characters
-    .filter(predicate)
-    .slice(0, limit)
-    .map((character) => [character.name, character.aliases, character.subjectId]);
-}
-
-function makeGeneratedSubjectGroups(subjects: Subject[]): FillGroup[] {
-  const subjectPrompts = [
-    { tag: "normal-world", tags: ["normal-world"], prompt: "说出 5 部故事舞台接近现实、没有把超能力当作主规则的动画。", difficulty: "easy" as const },
-    { tag: "supernatural", tags: ["supernatural"], prompt: "说出 5 部世界观里存在灵异、魔法、异能或其他超常规则的动画。" },
-    { tag: "battle-supernatural", tags: ["battle", "supernatural"], prompt: "说出 5 部战斗体系依赖超自然能力的动画。" },
-    { tag: "normal-music", tags: ["music", "normal-world"], prompt: "说出 5 部主要舞台接近现实、以音乐或乐队活动为核心的动画。" },
-    { tag: "normal-food-life", tags: ["normal-world"], prompt: "说出 5 部现实世界观里日常、社团、职业或生活细节占比很高的动画。" },
-    { tag: "season-title", tags: ["season-title"], prompt: "说出 5 个标题中带有春、夏、秋或冬的动画名称，每部算一个。", difficulty: "easy" as const },
-    { tag: "live-action-before-anime", tags: ["live-action-before-anime"], prompt: "说出 5 个改编真人影视作品比改编动画更早的漫画。", difficulty: "hard" as const },
-    { tag: "spirit", tags: ["spirit"], prompt: "说出 5 部妖怪、灵体或不可见存在会直接推动剧情的动画。" },
-    { tag: "weird", tags: ["weird"], prompt: "说出 5 部气质偏实验、怪异或意识流的动画。", difficulty: "hard" as const },
-    { tag: "mecha", tags: ["mecha"], prompt: "说出 5 部机体、驾驶员或巨大兵器明显影响剧情的动画。" },
-    { tag: "normal-sports", tags: ["sports", "normal-world"], prompt: "说出 5 部世界观基本正常、以竞技或技能比赛为核心的动画。" },
-    { tag: "quiet", tags: ["quiet"], prompt: "说出 5 部叙事节奏偏安静、重视氛围和余韵的动画。" },
-    { tag: "club", tags: ["club"], prompt: "说出 5 部学校社团或固定小团体活动很重要的动画。" },
-    { tag: "comedy", tags: ["comedy"], prompt: "说出 5 部喜剧表达强、经常靠角色互动制造笑点的动画。" },
-    { tag: "mystery", tags: ["mystery"], prompt: "说出 5 部谜团、调查或悬疑结构占重要位置的动画。" },
-    { tag: "high-score", tags: [], prompt: "说出 5 部 Bangumi 评分在 7.5 以上、口碑相对稳定的动画。", scoreMin: 7.5 },
-    { tag: "mid-score", tags: [], prompt: "说出 5 部 Bangumi 评分在 5.0 以上但不属于满分神作讨论核心的动画。", scoreMin: 5.0, scoreMax: 8.1 },
-    { tag: "normal-adult", tags: ["normal-world"], prompt: "说出 5 部现实世界观里角色关系、工作、社团或生活烦恼占核心的动画。" },
-    { tag: "fantasy-supernatural", tags: ["fantasy", "supernatural"], prompt: "说出 5 部奇幻设定与冒险、种族或异世界规则相关的动画。" },
-    { tag: "school-supernatural", tags: ["school", "supernatural"], prompt: "说出 5 部校园框架下仍存在异常事件或超常规则的动画。" },
-  ];
-
-  return subjectPrompts
-    .map((item) => ({
-      tag: item.tag,
-      prompt: item.prompt,
-      answers: subjects
-        .filter((subject) => item.tags.every((tag) => subject.tags.includes(tag)))
-        .filter((subject) => item.scoreMin === undefined || subject.score >= item.scoreMin)
-        .filter((subject) => item.scoreMax === undefined || subject.score <= item.scoreMax)
-        .slice(0, 12)
-        .map((subject) => [subject.titleCn, subject.aliases, subject.id] as AnswerSeed),
-      difficulty: item.difficulty ?? ("normal" as const),
-    }))
-    .filter((group) => group.answers.length >= 5);
-}
-
-function makeGeneratedCharacterGroups(characters: Character[]): FillGroup[] {
-  const characterPrompts = [
-    { tag: "ordinary-human", prompt: "说出 5 位来自不同作品、没有特殊能力的普通人角色。", predicate: (character: Character) => character.isOrdinaryHuman === true, difficulty: "easy" as const },
-    { tag: "long-haired-male", prompt: "说出 5 位长发的男性动画角色。", predicate: (character: Character) => character.isLongHairedMale === true },
-    { tag: "eye-power", prompt: "说出 5 位来自不同作品、眼睛有特殊能力的动画角色。", predicate: (character: Character) => character.hasEyePower === true },
-    { tag: "masochist", prompt: "说出 5 个属性包含抖 M 的动画角色。", predicate: (character: Character) => character.isMasochist === true, difficulty: "hard" as const },
-    { tag: "ability-user", prompt: "说出 5 位在战斗、剑术、魔术或异常设定中辨识度很高的动画角色。", predicate: (character: Character) => character.isOrdinaryHuman !== true },
-    { tag: "normal-club-member", prompt: "说出 5 位主要出现在社团、学校或现实生活场景中的普通角色。", predicate: (character: Character) => character.isOrdinaryHuman === true },
-    { tag: "distinct-work-character", prompt: "说出 5 位来自不同作品、能凭名字明确指向作品的动画角色。", predicate: (_character: Character) => true, difficulty: "easy" as const },
-    { tag: "supernatural-role", prompt: "说出 5 位来自幻想、战斗或超常设定作品的主要动画角色。", predicate: (character: Character) => character.isOrdinaryHuman !== true },
-    { tag: "body-sex-change", prompt: "说出 5 位来自不同作品的、在肉体意义上既当过男人又当过女人的动画角色。", predicate: (character: Character) => character.attributes.includes("body-sex-change"), difficulty: "hard" as const },
-  ];
-
-  return characterPrompts
-    .map((item) => ({
-      tag: item.tag,
-      prompt: item.prompt,
-      answers: makeAnswerEntriesFromCharacters(characters, item.predicate),
-      difficulty: item.difficulty ?? ("normal" as const),
-    }))
-    .filter((group) => group.answers.length >= 5);
-}
-
-function makeFillQuestions(subjects: Subject[], characters: Character[]): Question[] {
-  const baseGroups: FillGroup[] = [
-    ...curatedFillGroups,
-    ...generatedFillThemes.map((theme) => ({
-      tag: theme.tag,
-      prompt: theme.prompt,
-      answers: makeAnswerEntriesFromSubjects(subjects, theme.subjectTags),
-      difficulty: "normal" as const,
-    })),
-    ...makeGeneratedSubjectGroups(subjects),
-    ...makeGeneratedCharacterGroups(characters),
-  ].filter((group) => group.answers.length >= 5);
-
-  const fillPromptKey = (prompt: string) => prompt.replace(/[，。、！？：:,.!?\s]/g, "");
-  const uniqueGroups = baseGroups.filter(
-    (group, index, groups) => groups.findIndex((item) => item.tag === group.tag || fillPromptKey(item.prompt) === fillPromptKey(group.prompt)) === index,
-  );
+function makeFillQuestions(): Question[] {
   const questions: Question[] = [];
-  const promptAngles = [
-    (prompt: string) => prompt,
-    (prompt: string) => `限定答案要能被常用中文名、简称或外号明确指向：${prompt.replace(/^说出\s*/, "列举 ")}`,
-    (prompt: string) => `从作品设定和角色属性判断，${prompt.replace(/^说出\s*/, "写出 ")}`,
-    (prompt: string) => `不要只写同一部作品里的近似答案，${prompt.replace(/^说出\s*/, "给出 ")}`,
-    (prompt: string) => `按动画观众常用称呼作答，${prompt.replace(/^说出\s*/, "列出 ")}`,
-    (prompt: string) => `这题更偏知识储备，${prompt.replace(/^说出\s*/, "写出 ")}`,
-  ];
-  const expandedGroups = promptAngles.flatMap((makePrompt, angleIndex) =>
-    uniqueGroups.map((group) => ({
-      ...group,
-      tag: `${group.tag}-angle-${angleIndex}`,
-      prompt: makePrompt(group.prompt),
-    })),
-  );
 
   for (let index = 0; questions.length < 120; index += 1) {
-    const group = expandedGroups[index % expandedGroups.length];
-    const answerOffset = index % Math.max(1, group.answers.length);
+    const group = referenceFillGroups[index % referenceFillGroups.length];
+    const styleIndex = Math.floor(index / referenceFillGroups.length) % listingPromptStyles.length;
+    const answerOffset = index % group.answers.length;
     const rotatedAnswers = [...group.answers.slice(answerOffset), ...group.answers.slice(0, answerOffset)];
-    const prompt = group.prompt;
 
     questions.push({
       id: `fill-${String(index + 1).padStart(3, "0")}-${group.tag}`,
       type: "fill",
-      prompt,
-      difficulty: group.difficulty ?? (index % 5 === 0 ? "easy" : index % 3 === 0 ? "hard" : "normal"),
-      tags: ["new-fill", group.tag],
+      prompt: listingPromptStyles[styleIndex](group.prompt),
+      difficulty: group.difficulty ?? (styleIndex % 5 === 0 ? "easy" : styleIndex % 3 === 0 ? "hard" : "normal"),
+      tags: ["reference-fill", group.tag],
       enabled: true,
       points: 1,
       requiredCount: 5,
-      source: "curated-seed",
+      source: "question-bank-design",
       answers: rotatedAnswers.map(([text, aliases, answerGroup], answerIndex) =>
-        answer(`ans-${group.tag}-${index}-${answerIndex}`, text, aliases, answerGroup, subjects.find((subject) => subject.id === answerGroup)?.id),
+        answer(`ans-${group.tag}-${index}-${answerIndex}`, text, aliases, answerGroup, answerGroup),
       ),
       choices: [],
     });
@@ -499,7 +404,7 @@ export function createSeedData(): SeedData {
   const characters = makeCharacters(subjects);
   const images = makeImages(subjects, characters);
   const questions = [
-    ...makeFillQuestions(subjects, characters),
+    ...makeFillQuestions(),
     ...makeChoiceQuestions(),
     ...makePixelQuestions(),
   ].filter((question) => !containsBannedContent(question));
