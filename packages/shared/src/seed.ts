@@ -22,12 +22,2163 @@ type CharacterSeed = {
 
 type AnswerSeed = [text: string, aliases: string[], group: string];
 
-type FillGroup = {
+type FillMotif = {
   tag: string;
-  prompt: string;
+  prompts: string[];
   answers: AnswerSeed[];
   difficulty?: "easy" | "normal" | "hard";
 };
+
+const concreteFillMotifs: FillMotif[] = [
+  {
+    "tag": "rain",
+    "prompts": [
+      "写出 3 部让你记住“下雨天”画面的动画。你最先想到的是哪一段？",
+      "列举 3 部雨声、伞或湿漉漉街道很有存在感的动画。",
+      "不搜索，先写 3 部一提到雨景就会浮现出来的动画。"
+    ],
+    "answers": [
+      [
+        "言叶之庭",
+        [
+          "言叶庭",
+          "The Garden of Words"
+        ],
+        "garden-words"
+      ],
+      [
+        "天气之子",
+        [
+          "天気の子"
+        ],
+        "weathering"
+      ],
+      [
+        "你的名字。",
+        [
+          "你的名字",
+          "君名"
+        ],
+        "your-name"
+      ],
+      [
+        "秒速5厘米",
+        [
+          "秒速五厘米"
+        ],
+        "5cm"
+      ],
+      [
+        "狼的孩子雨和雪",
+        [
+          "狼孩雨和雪"
+        ],
+        "wolf-children"
+      ],
+      [
+        "悠哉日常大王",
+        [
+          "喵帕斯"
+        ],
+        "non-non"
+      ]
+    ]
+  },
+  {
+    "tag": "ramen",
+    "prompts": [
+      "写出 3 部出现过拉面或深夜吃面画面的动画。哪一碗你还记得？",
+      "列举 3 部让你想到热汤面、店铺吧台或夜宵气味的动画。",
+      "先凭直觉写 3 部和拉面场景有关的动画。"
+    ],
+    "answers": [
+      [
+        "火影忍者",
+        [
+          "火影"
+        ],
+        "naruto"
+      ],
+      [
+        "爱吃拉面的小泉同学",
+        [
+          "小泉同学"
+        ],
+        "koizumi"
+      ],
+      [
+        "异世界食堂",
+        [
+          "异世界餐厅"
+        ],
+        "isekai-shokudo"
+      ],
+      [
+        "卫宫家今天的饭",
+        [
+          "卫宫饭"
+        ],
+        "emiya-gohan"
+      ],
+      [
+        "幸腹涂鸦",
+        [
+          "幸福光斑"
+        ],
+        "koufuku-graffiti"
+      ],
+      [
+        "中华小当家",
+        [
+          "中华一番"
+        ],
+        "chuuka-ichiban"
+      ]
+    ]
+  },
+  {
+    "tag": "roof",
+    "prompts": [
+      "列举 3 部让你记住天台场景的动画。你脑海里先出现的是谁？",
+      "写出 3 部角色在屋顶聊天、沉默或摊牌的动画。",
+      "给你 10 秒，写 3 部一想到“学校天台”就浮现的动画。"
+    ],
+    "answers": [
+      [
+        "凉宫春日的忧郁",
+        [
+          "凉宫"
+        ],
+        "haruhi"
+      ],
+      [
+        "龙与虎",
+        [
+          "虎与龙"
+        ],
+        "toradora"
+      ],
+      [
+        "月刊少女野崎君",
+        [
+          "野崎君"
+        ],
+        "nozaki"
+      ],
+      [
+        "中二病也要谈恋爱！",
+        [
+          "中二恋"
+        ],
+        "chunibyo"
+      ],
+      [
+        "Just Because!",
+        [
+          "JB"
+        ],
+        "just-because"
+      ],
+      [
+        "堀与宫村",
+        [
+          "堀宫"
+        ],
+        "horimiya"
+      ]
+    ]
+  },
+  {
+    "tag": "train",
+    "prompts": [
+      "写出 3 部和列车、车窗或站台移动感有关的动画。",
+      "列举 3 部让你记住电车经过画面的动画。",
+      "先写 3 部一想到列车就能连到某段剧情的动画。"
+    ],
+    "answers": [
+          [
+                "秒速5厘米",
+                [
+                      "秒速五厘米"
+                ],
+                "5cm"
+          ],
+          [
+                "你的名字。",
+                [
+                      "君名"
+                ],
+                "your-name"
+          ],
+          [
+                "银河铁道999",
+                [
+                      "Galaxy Express 999"
+                ],
+                "galaxy-express-999"
+          ],
+          [
+                "银河铁道之夜",
+                [
+                      "Night on the Galactic Railroad"
+                ],
+                "galactic-railroad"
+          ],
+          [
+                "甲铁城的卡巴内瑞",
+                [
+                      "甲铁城"
+                ],
+                "kabaneri"
+          ],
+          [
+                "铁子之旅",
+                [
+                      "Tetsuko no Tabi"
+                ],
+                "tetsuko"
+          ]
+    ]
+  },
+  {
+    "tag": "station",
+    "prompts": [
+      "写出 3 部让你记住车站相遇或分别场景的动画。",
+      "列举 3 部车站不是背景板、而是情绪入口的动画。",
+      "不搜索，写 3 部你能想起站台画面的动画。"
+    ],
+    "answers": [
+      [
+        "月色真美",
+        [
+          "月色真美"
+        ],
+        "tsuki"
+      ],
+      [
+        "Clannad",
+        [
+          "CL"
+        ],
+        "clannad"
+      ],
+      [
+        "四月是你的谎言",
+        [
+          "四谎"
+        ],
+        "your-lie"
+      ],
+      [
+        "蜂蜜与四叶草",
+        [
+          "蜂四"
+        ],
+        "hachikuro"
+      ],
+      [
+        "Just Because!",
+        [
+          "JB"
+        ],
+        "just-because"
+      ],
+      [
+        "坂道上的阿波罗",
+        [
+          "坂道阿波罗"
+        ],
+        "apollo"
+      ]
+    ]
+  },
+  {
+    "tag": "festival",
+    "prompts": [
+      "列举 3 部有夏日祭典、摊位或浴衣画面的动画。",
+      "写出 3 部一想到祭典灯光就会浮现的动画。",
+      "先写 3 部你记得有烟火前后祭典氛围的动画。"
+    ],
+    "answers": [
+      [
+        "冰菓",
+        [
+          "Hyouka"
+        ],
+        "hyouka"
+      ],
+      [
+        "未闻花名",
+        [
+          "那朵花"
+        ],
+        "anohana"
+      ],
+      [
+        "玉子市场",
+        [
+          "Tamako Market"
+        ],
+        "tamako"
+      ],
+      [
+        "月色真美",
+        [
+          "月色"
+        ],
+        "tsuki"
+      ],
+      [
+        "夏目友人帐",
+        [
+          "夏目"
+        ],
+        "natsume"
+      ],
+      [
+        "辉夜大小姐想让我告白",
+        [
+          "辉夜"
+        ],
+        "kaguya"
+      ]
+    ]
+  },
+  {
+    "tag": "umbrella",
+    "prompts": [
+      "写出 3 部让你记住雨伞这个道具的动画。",
+      "列举 3 部伞在角色关系里很有存在感的动画。",
+      "先写 3 部一把伞能带出画面的动画。"
+    ],
+    "answers": [
+      [
+        "天气之子",
+        [
+          "天気の子"
+        ],
+        "weathering"
+      ],
+      [
+        "言叶之庭",
+        [
+          "言叶庭"
+        ],
+        "garden-words"
+      ],
+      [
+        "冰菓",
+        [
+          "Hyouka"
+        ],
+        "hyouka"
+      ],
+      [
+        "邻座的怪同学",
+        [
+          "怪同学"
+        ],
+        "tonari"
+      ],
+      [
+        "恋如雨止",
+        [
+          "恋雨"
+        ],
+        "koiame"
+      ],
+      [
+        "堀与宫村",
+        [
+          "堀宫"
+        ],
+        "horimiya"
+      ]
+    ]
+  },
+  {
+    "tag": "mask",
+    "prompts": [
+      "列举 3 部让你记住面具、假面或遮脸意象的动画。",
+      "写出 3 部面具不是纯装饰、会牵出角色或世界观的动画。",
+      "先写 3 部你能想起面具特写的动画。"
+    ],
+    "answers": [
+      [
+        "夏目友人帐",
+        [
+          "夏目"
+        ],
+        "natsume"
+      ],
+      [
+        "鬼灯的冷彻",
+        [
+          "鬼灯"
+        ],
+        "hoozuki"
+      ],
+      [
+        "物怪",
+        [
+          "Mononoke"
+        ],
+        "mononoke"
+      ],
+      [
+        "野良神",
+        [
+          "Noragami"
+        ],
+        "noragami"
+      ],
+      [
+        "有顶天家族",
+        [
+          "有顶天"
+        ],
+        "uchoten"
+      ],
+      [
+        "公主代理人",
+        [
+          "Princess Principal"
+        ],
+        "princess-principal"
+      ]
+    ]
+  },
+  {
+    "tag": "letter",
+    "prompts": [
+      "写出 3 部信件、留言或写下的话很重要的动画。",
+      "列举 3 部纸上的文字推动过情绪或剧情的动画。",
+      "先写 3 部你记得有人认真读信或写信的动画。"
+    ],
+    "answers": [
+      [
+        "紫罗兰永恒花园",
+        [
+          "紫罗兰"
+        ],
+        "violet"
+      ],
+      [
+        "青春猪头少年不会梦到兔女郎学姐",
+        [
+          "青猪"
+        ],
+        "bunny-girl"
+      ],
+      [
+        "未闻花名",
+        [
+          "那朵花"
+        ],
+        "anohana"
+      ],
+      [
+        "四月是你的谎言",
+        [
+          "四谎"
+        ],
+        "your-lie"
+      ],
+      [
+        "CLANNAD",
+        [
+          "团子大家族"
+        ],
+        "clannad"
+      ],
+      [
+        "蜂蜜与四叶草",
+        [
+          "蜂四"
+        ],
+        "hachikuro"
+      ]
+    ]
+  },
+  {
+    "tag": "guitar",
+    "prompts": [
+      "列举 3 部吉他、贝斯或乐队排练很有画面的动画。",
+      "写出 3 部角色拿起乐器后气氛会变的动画。",
+      "先写 3 部一想到舞台音箱就会浮现的动画。"
+    ],
+    "answers": [
+      [
+        "轻音少女",
+        [
+          "K-ON",
+          "轻音"
+        ],
+        "k-on"
+      ],
+      [
+        "孤独摇滚！",
+        [
+          "波奇",
+          "Bocchi the Rock"
+        ],
+        "bocchi"
+      ],
+      [
+        "BanG Dream!",
+        [
+          "邦邦"
+        ],
+        "bang-dream"
+      ],
+      [
+        "NANA",
+        [
+          "娜娜"
+        ],
+        "nana"
+      ],
+      [
+        "BECK",
+        [
+          "摇滚新乐团"
+        ],
+        "beck"
+      ],
+      [
+        "SHOW BY ROCK!!",
+        [
+          "SB69"
+        ],
+        "show-by-rock"
+      ]
+    ]
+  },
+  {
+    "tag": "camera",
+    "prompts": [
+      "写出 3 部相机、照片或取景动作让你记住的动画。",
+      "列举 3 部照片承载过回忆或关系变化的动画。",
+      "先写 3 部你能想起拍照画面的动画。"
+    ],
+    "answers": [
+          [
+                "玉响",
+                [
+                      "たまゆら"
+                ],
+                "tamayura"
+          ],
+          [
+                "Just Because!",
+                [
+                      "JB"
+                ],
+                "just-because"
+          ],
+          [
+                "月色真美",
+                [
+                      "月色"
+                ],
+                "tsuki"
+          ],
+          [
+                "一周的朋友。",
+                [
+                      "一周朋友"
+                ],
+                "isshuukan"
+          ],
+          [
+                "冰菓",
+                [
+                      "Hyouka"
+                ],
+                "hyouka"
+          ],
+          [
+                "夏色奇迹",
+                [
+                      "夏色キセキ"
+                ],
+                "natsuiro"
+          ]
+    ]
+  },
+  {
+    "tag": "bicycle",
+    "prompts": [
+      "列举 3 部自行车或骑车路上的画面让你有印象的动画。",
+      "写出 3 部角色骑车经过街道、海边或坡道的动画。",
+      "先写 3 部一想到自行车就能连到镜头的动画。"
+    ],
+    "answers": [
+      [
+        "飙速宅男",
+        [
+          "弱虫踏板"
+        ],
+        "yowapeda"
+      ],
+      [
+        "南镰仓高校女子自行车社",
+        [
+          "南镰仓自行车社"
+        ],
+        "minami-kamakura"
+      ],
+      [
+        "摇曳露营",
+        [
+          "露营"
+        ],
+        "yuru-camp"
+      ],
+      [
+        "秒速5厘米",
+        [
+          "秒速五厘米"
+        ],
+        "5cm"
+      ],
+      [
+        "月色真美",
+        [
+          "月色"
+        ],
+        "tsuki"
+      ],
+      [
+        "放学后海堤日记",
+        [
+          "海堤日记"
+        ],
+        "teibou"
+      ]
+    ]
+  },
+  {
+    "tag": "library",
+    "prompts": [
+      "写出 3 部图书馆、书架或借书场景让你记住的动画。",
+      "列举 3 部书本和角色关系有牵连的动画。",
+      "先写 3 部一想到安静书架就浮现的动画。"
+    ],
+    "answers": [
+      [
+        "文学少女",
+        [
+          "文学少女"
+        ],
+        "bungaku"
+      ],
+      [
+        "冰菓",
+        [
+          "Hyouka"
+        ],
+        "hyouka"
+      ],
+      [
+        "GOSICK",
+        [
+          "哥特萝莉侦探事件簿"
+        ],
+        "gosick"
+      ],
+      [
+        "神的记事本",
+        [
+          "神记"
+        ],
+        "kamisama-note"
+      ],
+      [
+        "心灵想要大声呼喊",
+        [
+          "心欲呼喊"
+        ],
+        "kokosake"
+      ],
+      [
+        "电波女与青春男",
+        [
+          "电波女"
+        ],
+        "denpa"
+      ]
+    ]
+  },
+  {
+    "tag": "aquarium",
+    "prompts": [
+      "列举 3 部水族馆、水槽或海洋展厅画面让你记住的动画。",
+      "写出 3 部水面光影和角色心情贴在一起的动画。",
+      "先写 3 部你能想起蓝色水族馆画面的动画。"
+    ],
+    "answers": [
+      [
+        "白沙的水族馆",
+        [
+          "白沙水族馆"
+        ],
+        "aquatope"
+      ],
+      [
+        "企鹅公路",
+        [
+          "Penguin Highway"
+        ],
+        "penguin"
+      ],
+      [
+        "海月姬",
+        [
+          "水母公主"
+        ],
+        "kuragehime"
+      ],
+      [
+        "Free!",
+        [
+          "男子游泳部"
+        ],
+        "free"
+      ],
+      [
+        "来自风平浪静的明天",
+        [
+          "来自风平浪静"
+        ],
+        "nagi-asu"
+      ],
+      [
+        "蓝海少女！",
+        [
+          "Amanchu"
+        ],
+        "amanchu"
+      ]
+    ]
+  },
+  {
+    "tag": "shrine",
+    "prompts": [
+      "写出 3 部神社、鸟居或参拜场景很有记忆点的动画。",
+      "列举 3 部神社不只是背景、还连着角色秘密的动画。",
+      "先写 3 部一想到鸟居就浮现的动画。"
+    ],
+    "answers": [
+      [
+        "你的名字。",
+        [
+          "君名"
+        ],
+        "your-name"
+      ],
+      [
+        "夏目友人帐",
+        [
+          "夏目"
+        ],
+        "natsume"
+      ],
+      [
+        "花开伊吕波",
+        [
+          "花开物语"
+        ],
+        "hanasaku"
+      ],
+      [
+        "稻荷恋之歌",
+        [
+          "稻荷恋"
+        ],
+        "inari"
+      ],
+      [
+        "有顶天家族",
+        [
+          "有顶天"
+        ],
+        "uchoten"
+      ],
+      [
+        "野良神",
+        [
+          "Noragami"
+        ],
+        "noragami"
+      ]
+    ]
+  },
+  {
+    "tag": "snow",
+    "prompts": [
+      "列举 3 部让你记住雪夜或积雪街道的动画。",
+      "写出 3 部雪景和角色心情绑得很紧的动画。",
+      "先写 3 部一想到白色冬天就会浮现的动画。"
+    ],
+    "answers": [
+      [
+        "狼的孩子雨和雪",
+        [
+          "狼孩雨和雪"
+        ],
+        "wolf-children"
+      ],
+      [
+        "凉宫春日的消失",
+        [
+          "凉宫消失"
+        ],
+        "haruhi-movie"
+      ],
+      [
+        "四月是你的谎言",
+        [
+          "四谎"
+        ],
+        "your-lie"
+      ],
+      [
+        "三月的狮子",
+        [
+          "3月的狮子"
+        ],
+        "march-lion"
+      ],
+      [
+        "吹响吧！上低音号",
+        [
+          "京吹",
+          "上低音号"
+        ],
+        "hibike"
+      ],
+      [
+        "CLANNAD AFTER STORY",
+        [
+          "CLAS"
+        ],
+        "clannad-as"
+      ]
+    ]
+  },
+  {
+    "tag": "sea",
+    "prompts": [
+      "写出 3 部海边、堤岸或潮声很有存在感的动画。",
+      "列举 3 部大海不是单纯背景的动画。",
+      "先写 3 部你记得有海风和水面画面的动画。"
+    ],
+    "answers": [
+      [
+        "来自风平浪静的明天",
+        [
+          "风平浪静"
+        ],
+        "nagi-asu"
+      ],
+      [
+        "放学后海堤日记",
+        [
+          "海堤日记"
+        ],
+        "teibou"
+      ],
+      [
+        "碧蓝之海",
+        [
+          "Grand Blue"
+        ],
+        "grand-blue"
+      ],
+      [
+        "Free!",
+        [
+          "男子游泳部"
+        ],
+        "free"
+      ],
+      [
+        "海兽之子",
+        [
+          "Children of the Sea"
+        ],
+        "kaiju-no-kodomo"
+      ],
+      [
+        "蓝海少女！",
+        [
+          "Amanchu"
+        ],
+        "amanchu"
+      ]
+    ]
+  },
+  {
+    "tag": "classroom",
+    "prompts": [
+      "列举 3 部教室里的座位、黑板或课间气氛让你记住的动画。",
+      "写出 3 部教室场景能直接带出角色关系的动画。",
+      "先写 3 部一想到普通教室就浮现的动画。"
+    ],
+    "answers": [
+      [
+        "日常",
+        [
+          "Nichijou"
+        ],
+        "nichijou"
+      ],
+      [
+        "男子高中生的日常",
+        [
+          "男高"
+        ],
+        "danshi"
+      ],
+      [
+        "轻音少女",
+        [
+          "K-ON"
+        ],
+        "k-on"
+      ],
+      [
+        "冰菓",
+        [
+          "Hyouka"
+        ],
+        "hyouka"
+      ],
+      [
+        "月刊少女野崎君",
+        [
+          "野崎君"
+        ],
+        "nozaki"
+      ],
+      [
+        "辉夜大小姐想让我告白",
+        [
+          "辉夜"
+        ],
+        "kaguya"
+      ]
+    ]
+  },
+  {
+    "tag": "convenience",
+    "prompts": [
+      "写出 3 部便利店或夜晚小店场景让你有印象的动画。",
+      "列举 3 部角色在便利店买东西、碰面或停留的动画。",
+      "先写 3 部一想到便利店灯光就浮现的动画。"
+    ],
+    "answers": [
+      [
+        "奇巧计程车",
+        [
+          "ODDTAXI"
+        ],
+        "odd-taxi"
+      ],
+      [
+        "摇曳露营",
+        [
+          "露营"
+        ],
+        "yuru-camp"
+      ],
+      [
+        "幸运星",
+        [
+          "Lucky Star"
+        ],
+        "lucky-star"
+      ],
+      [
+        "日常",
+        [
+          "Nichijou"
+        ],
+        "nichijou"
+      ],
+      [
+        "月色真美",
+        [
+          "月色"
+        ],
+        "tsuki"
+      ],
+      [
+        "擅长捉弄的高木同学",
+        [
+          "高木同学"
+        ],
+        "takagi"
+      ]
+    ]
+  },
+  {
+    "tag": "bento",
+    "prompts": [
+      "列举 3 部便当、饭盒或午餐场景让你记住的动画。",
+      "写出 3 部吃饭画面能看出角色关系的动画。",
+      "先写 3 部一想到便当盒就能连到剧情的动画。"
+    ],
+    "answers": [
+          [
+                "便当",
+                [
+                      "Ben-To"
+                ],
+                "ben-to"
+          ],
+          [
+                "轻音少女",
+                [
+                      "K-ON",
+                      "轻音"
+                ],
+                "k-on"
+          ],
+          [
+                "卫宫家今天的饭",
+                [
+                      "卫宫饭"
+                ],
+                "emiya-gohan"
+          ],
+          [
+                "玉子市场",
+                [
+                      "Tamako Market"
+                ],
+                "tamako"
+          ],
+          [
+                "幸腹涂鸦",
+                [
+                      "幸福光斑"
+                ],
+                "koufuku-graffiti"
+          ],
+          [
+                "小林家的龙女仆",
+                [
+                      "龙女仆"
+                ],
+                "maid-dragon"
+          ]
+    ]
+  },
+  {
+    "tag": "cafe",
+    "prompts": [
+      "写出 3 部咖啡店、餐厅或店员工作画面很有印象的动画。",
+      "列举 3 部店铺空间本身就像角色据点的动画。",
+      "先写 3 部一想到吧台或餐桌就浮现的动画。"
+    ],
+    "answers": [
+      [
+        "请问您今天要来点兔子吗？",
+        [
+          "点兔"
+        ],
+        "gochiusa"
+      ],
+      [
+        "女仆咖啡厅",
+        [
+          "即使如此小镇依然转动"
+        ],
+        "soredemo"
+      ],
+      [
+        "白箱",
+        [
+          "SHIROBAKO"
+        ],
+        "shirobako"
+      ],
+      [
+        "玉子市场",
+        [
+          "Tamako Market"
+        ],
+        "tamako"
+      ],
+      [
+        "Blend S",
+        [
+          "属性咖啡厅"
+        ],
+        "blend-s"
+      ],
+      [
+        "Working!!",
+        [
+          "迷糊餐厅"
+        ],
+        "working"
+      ]
+    ]
+  },
+  {
+    "tag": "camping",
+    "prompts": [
+      "列举 3 部露营、户外炉火或旅行装备让你记住的动画。",
+      "写出 3 部在户外吃饭、过夜或看景色的动画。",
+      "先写 3 部一想到帐篷和夜空就浮现的动画。"
+    ],
+    "answers": [
+      [
+        "摇曳露营",
+        [
+          "露营"
+        ],
+        "yuru-camp"
+      ],
+      [
+        "比宇宙更远的地方",
+        [
+          "宇宙更远"
+        ],
+        "yorimoi"
+      ],
+      [
+        "悠哉日常大王",
+        [
+          "喵帕斯"
+        ],
+        "non-non"
+      ],
+      [
+        "放学后海堤日记",
+        [
+          "海堤日记"
+        ],
+        "teibou"
+      ],
+      [
+        "山之音",
+        [
+          "向山进发"
+        ],
+        "yama-no-susume"
+      ],
+      [
+        "少女终末旅行",
+        [
+          "少女终末"
+        ],
+        "girls-last-tour"
+      ]
+    ]
+  },
+  {
+    "tag": "club",
+    "prompts": [
+      "写出 3 部社团活动室、练习或放学后集合很有记忆点的动画。",
+      "列举 3 部社团不是摆设、会改变角色关系的动画。",
+      "先写 3 部一想到部室就浮现的动画。"
+    ],
+    "answers": [
+      [
+        "吹响吧！上低音号",
+        [
+          "京吹",
+          "上低音号"
+        ],
+        "hibike"
+      ],
+      [
+        "轻音少女",
+        [
+          "轻音"
+        ],
+        "k-on"
+      ],
+      [
+        "孤独摇滚！",
+        [
+          "波奇"
+        ],
+        "bocchi"
+      ],
+      [
+        "冰菓",
+        [
+          "古典部"
+        ],
+        "hyouka"
+      ],
+      [
+        "花牌情缘",
+        [
+          "歌牌情缘"
+        ],
+        "chihayafuru"
+      ],
+      [
+        "Free!",
+        [
+          "男子游泳部"
+        ],
+        "free"
+      ]
+    ]
+  },
+  {
+    "tag": "partTime",
+    "prompts": [
+      "列举 3 部打工、店铺后厨或职场轮班场景让你记住的动画。",
+      "写出 3 部角色工作状态比上课更鲜明的动画。",
+      "先写 3 部一想到打工服就浮现的动画。"
+    ],
+    "answers": [
+      [
+        "Working!!",
+        [
+          "迷糊餐厅"
+        ],
+        "working"
+      ],
+      [
+        "花开伊吕波",
+        [
+          "花开物语"
+        ],
+        "hanasaku"
+      ],
+      [
+        "女仆咖啡厅",
+        [
+          "小镇有你"
+        ],
+        "soredemo"
+      ],
+      [
+        "银之匙",
+        [
+          "Silver Spoon"
+        ],
+        "silver-spoon"
+      ],
+      [
+        "白箱",
+        [
+          "SHIROBAKO"
+        ],
+        "shirobako"
+      ],
+      [
+        "樱花庄的宠物女孩",
+        [
+          "樱花庄"
+        ],
+        "sakurasou"
+      ]
+    ]
+  },
+  {
+    "tag": "performance",
+    "prompts": [
+      "写出 3 部舞台、演奏会或现场表演让你记住的动画。",
+      "列举 3 部角色上台前后气氛变化很明显的动画。",
+      "先写 3 部一想到灯光和掌声就浮现的动画。"
+    ],
+    "answers": [
+      [
+        "四月是你的谎言",
+        [
+          "四谎"
+        ],
+        "your-lie"
+      ],
+      [
+        "吹响吧！上低音号",
+        [
+          "京吹"
+        ],
+        "hibike"
+      ],
+      [
+        "轻音少女",
+        [
+          "轻音"
+        ],
+        "k-on"
+      ],
+      [
+        "孤独摇滚！",
+        [
+          "波奇"
+        ],
+        "bocchi"
+      ],
+      [
+        "交响情人梦",
+        [
+          "Nodame"
+        ],
+        "nodame"
+      ],
+      [
+        "卡罗尔与星期二",
+        [
+          "Carole & Tuesday"
+        ],
+        "carole"
+      ]
+    ]
+  },
+  {
+    "tag": "notebook",
+    "prompts": [
+      "列举 3 部笔记本、手账或记录本很关键的动画。",
+      "写出 3 部写下来的内容会改变剧情或记忆的动画。",
+      "先写 3 部一想到翻页和字迹就浮现的动画。"
+    ],
+    "answers": [
+          [
+                "死亡笔记",
+                [
+                      "Death Note"
+                ],
+                "death-note"
+          ],
+          [
+                "神的记事本",
+                [
+                      "神记"
+                ],
+                "kamisama-note"
+          ],
+          [
+                "文学少女",
+                [
+                      "Bungaku Shoujo"
+                ],
+                "bungaku"
+          ],
+          [
+                "紫罗兰永恒花园",
+                [
+                      "紫罗兰"
+                ],
+                "violet"
+          ],
+          [
+                "冰菓",
+                [
+                      "Hyouka"
+                ],
+                "hyouka"
+          ],
+          [
+                "青春猪头少年不会梦到兔女郎学姐",
+                [
+                      "青猪"
+                ],
+                "bunny-girl"
+          ]
+    ]
+  },
+  {
+    "tag": "phone",
+    "prompts": [
+      "写出 3 部手机信息、通话或未接来电很有记忆点的动画。",
+      "列举 3 部角色关系被一条消息推进过的动画。",
+      "先写 3 部一想到手机屏幕就浮现的动画。"
+    ],
+    "answers": [
+      [
+        "你的名字。",
+        [
+          "君名"
+        ],
+        "your-name"
+      ],
+      [
+        "命运石之门",
+        [
+          "石头门"
+        ],
+        "steins-gate"
+      ],
+      [
+        "奇巧计程车",
+        [
+          "ODDTAXI"
+        ],
+        "odd-taxi"
+      ],
+      [
+        "月色真美",
+        [
+          "月色"
+        ],
+        "tsuki"
+      ],
+      [
+        "电波女与青春男",
+        [
+          "电波女"
+        ],
+        "denpa"
+      ],
+      [
+        "夏日重现",
+        [
+          "夏日时光机"
+        ],
+        "summer-render"
+      ]
+    ]
+  },
+  {
+    "tag": "bridge",
+    "prompts": [
+      "列举 3 部桥上、河边或栏杆旁场景让你记住的动画。",
+      "写出 3 部桥这个地点承担过相遇、道歉或告别的动画。",
+      "先写 3 部你能想起桥边构图的动画。"
+    ],
+    "answers": [
+      [
+        "声之形",
+        [
+          "电影声之形"
+        ],
+        "koe"
+      ],
+      [
+        "你的名字。",
+        [
+          "君名"
+        ],
+        "your-name"
+      ],
+      [
+        "未闻花名",
+        [
+          "那朵花"
+        ],
+        "anohana"
+      ],
+      [
+        "三月的狮子",
+        [
+          "3月的狮子"
+        ],
+        "march-lion"
+      ],
+      [
+        "来自风平浪静的明天",
+        [
+          "风平浪静"
+        ],
+        "nagi-asu"
+      ],
+      [
+        "秒速5厘米",
+        [
+          "秒速五厘米"
+        ],
+        "5cm"
+      ]
+    ]
+  },
+  {
+    "tag": "hospital",
+    "prompts": [
+      "写出 3 部医院、病房或探病场景让你记住的动画。",
+      "列举 3 部病房里的沉默或对话很重要的动画。",
+      "先写 3 部一想到白色病房就浮现的动画。"
+    ],
+    "answers": [
+      [
+        "四月是你的谎言",
+        [
+          "四谎"
+        ],
+        "your-lie"
+      ],
+      [
+        "CLANNAD AFTER STORY",
+        [
+          "CLAS"
+        ],
+        "clannad-as"
+      ],
+      [
+        "Angel Beats!",
+        [
+          "天使的心跳"
+        ],
+        "angel-beats"
+      ],
+      [
+        "白色相簿2",
+        [
+          "WA2"
+        ],
+        "white-album-2"
+      ],
+      [
+        "可塑性记忆",
+        [
+          "Plastic Memories"
+        ],
+        "plastic"
+      ],
+      [
+        "声之形",
+        [
+          "电影声之形"
+        ],
+        "koe"
+      ]
+    ]
+  },
+  {
+    "tag": "fireworks",
+    "prompts": [
+      "列举 3 部烟火、花火大会或夜空光点让你记住的动画。",
+      "写出 3 部烟火声后角色关系有变化的动画。",
+      "先写 3 部一想到花火就浮现的动画。"
+    ],
+    "answers": [
+      [
+        "打上花火",
+        [
+          "烟花"
+        ],
+        "uchiage"
+      ],
+      [
+        "未闻花名",
+        [
+          "那朵花"
+        ],
+        "anohana"
+      ],
+      [
+        "月色真美",
+        [
+          "月色"
+        ],
+        "tsuki"
+      ],
+      [
+        "玉子市场",
+        [
+          "Tamako Market"
+        ],
+        "tamako"
+      ],
+      [
+        "夏目友人帐",
+        [
+          "夏目"
+        ],
+        "natsume"
+      ],
+      [
+        "辉夜大小姐想让我告白",
+        [
+          "辉夜"
+        ],
+        "kaguya"
+      ]
+    ]
+  },
+  {
+    "tag": "cooking",
+    "prompts": [
+      "写出 3 部做饭、备菜或厨房画面让你记住的动画。",
+      "列举 3 部食物不是摆设、能看出角色生活感的动画。",
+      "先写 3 部一想到锅、刀和餐桌就浮现的动画。"
+    ],
+    "answers": [
+      [
+        "卫宫家今天的饭",
+        [
+          "卫宫饭"
+        ],
+        "emiya-gohan"
+      ],
+      [
+        "异世界食堂",
+        [
+          "异世界餐厅"
+        ],
+        "isekai-shokudo"
+      ],
+      [
+        "食戟之灵",
+        [
+          "食戟"
+        ],
+        "shokugeki"
+      ],
+      [
+        "小林家的龙女仆",
+        [
+          "龙女仆"
+        ],
+        "maid-dragon"
+      ],
+      [
+        "摇曳露营",
+        [
+          "露营"
+        ],
+        "yuru-camp"
+      ],
+      [
+        "白熊咖啡厅",
+        [
+          "白熊咖啡"
+        ],
+        "polar-bear"
+      ]
+    ]
+  },
+  {
+    "tag": "pet",
+    "prompts": [
+      "列举 3 部猫、狗或动物陪伴让你记住的动画。",
+      "写出 3 部动物角色或宠物改变了人物关系的动画。",
+      "先写 3 部一想到宠物在身边就浮现的动画。"
+    ],
+    "answers": [
+      [
+        "同居人是猫",
+        [
+          "同居猫"
+        ],
+        "doukyonin"
+      ],
+      [
+        "夏目友人帐",
+        [
+          "猫咪老师"
+        ],
+        "natsume"
+      ],
+      [
+        "她和她的猫",
+        [
+          "She and Her Cat"
+        ],
+        "she-cat"
+      ],
+      [
+        "玉子市场",
+        [
+          "Tamako Market"
+        ],
+        "tamako"
+      ],
+      [
+        "小林家的龙女仆",
+        [
+          "龙女仆"
+        ],
+        "maid-dragon"
+      ],
+      [
+        "白熊咖啡厅",
+        [
+          "白熊咖啡"
+        ],
+        "polar-bear"
+      ]
+    ]
+  },
+  {
+    "tag": "newspaper",
+    "prompts": [
+      "写出 3 部新闻、报道或媒体信息牵出事件的动画。",
+      "列举 3 部角色通过报纸、电视或网络得知关键消息的动画。",
+      "先写 3 部一想到报道画面就浮现的动画。"
+    ],
+    "answers": [
+      [
+        "东之伊甸",
+        [
+          "Eden of the East"
+        ],
+        "eden"
+      ],
+      [
+        "奇巧计程车",
+        [
+          "ODDTAXI"
+        ],
+        "odd-taxi"
+      ],
+      [
+        "攻壳机动队",
+        [
+          "攻壳"
+        ],
+        "ghost-shell"
+      ],
+      [
+        "PSYCHO-PASS",
+        [
+          "心理测量者"
+        ],
+        "psycho-pass"
+      ],
+      [
+        "死亡笔记",
+        [
+          "Death Note"
+        ],
+        "death-note"
+      ],
+      [
+        "UN-GO",
+        [
+          "因果日记"
+        ],
+        "un-go"
+      ]
+    ]
+  },
+  {
+    "tag": "bath",
+    "prompts": [
+      "列举 3 部温泉、澡堂或旅馆洗浴空间让你记住的动画。",
+      "写出 3 部热气、水声或旅馆走廊很有气氛的动画。",
+      "先写 3 部一想到温泉夜晚就浮现的动画。"
+    ],
+    "answers": [
+      [
+        "花开伊吕波",
+        [
+          "花开物语"
+        ],
+        "hanasaku"
+      ],
+      [
+        "有顶天家族",
+        [
+          "有顶天"
+        ],
+        "uchoten"
+      ],
+      [
+        "摇曳露营",
+        [
+          "露营"
+        ],
+        "yuru-camp"
+      ],
+      [
+        "元气囝仔",
+        [
+          "Barakamon"
+        ],
+        "barakamon"
+      ],
+      [
+        "银魂",
+        [
+          "Gintama"
+        ],
+        "gintama"
+      ],
+      [
+        "夏目友人帐",
+        [
+          "夏目"
+        ],
+        "natsume"
+      ]
+    ]
+  },
+  {
+    "tag": "elevator",
+    "prompts": [
+      "写出 3 部电梯、密闭走廊或高层建筑空间让你记住的动画。",
+      "列举 3 部现代建筑里的安静压迫感很明显的动画。",
+      "先写 3 部一想到电梯门开合就浮现的动画。"
+    ],
+    "answers": [
+      [
+        "攻壳机动队",
+        [
+          "攻壳"
+        ],
+        "ghost-shell"
+      ],
+      [
+        "PSYCHO-PASS",
+        [
+          "心理测量者"
+        ],
+        "psycho-pass"
+      ],
+      [
+        "死亡游行",
+        [
+          "Death Parade"
+        ],
+        "death-parade"
+      ],
+      [
+        "妄想代理人",
+        [
+          "Paranoia Agent"
+        ],
+        "paranoia-agent"
+      ],
+      [
+        "东京残响",
+        [
+          "恐怖残响"
+        ],
+        "terror-resonance"
+      ],
+      [
+        "刻刻",
+        [
+          "Kokkoku"
+        ],
+        "kokkoku"
+      ]
+    ]
+  },
+  {
+    "tag": "game",
+    "prompts": [
+      "列举 3 部棋盘、卡牌或桌面游戏画面让你记住的动画。",
+      "写出 3 部胜负不是打斗、而是在桌上展开的动画。",
+      "先写 3 部一想到棋子或牌面就浮现的动画。"
+    ],
+    "answers": [
+          [
+                "游戏人生",
+                [
+                      "No Game No Life"
+                ],
+                "ngnl"
+          ],
+          [
+                "三月的狮子",
+                [
+                      "3月的狮子"
+                ],
+                "march-lion"
+          ],
+          [
+                "花牌情缘",
+                [
+                      "歌牌情缘"
+                ],
+                "chihayafuru"
+          ],
+          [
+                "棋魂",
+                [
+                      "Hikaru no Go"
+                ],
+                "hikaru"
+          ],
+          [
+                "游戏王",
+                [
+                      "Yu-Gi-Oh!"
+                ],
+                "yugioh"
+          ],
+          [
+                "狂赌之渊",
+                [
+                      "狂赌"
+                ],
+                "kakegurui"
+          ]
+    ]
+  },
+  {
+    "tag": "letterbox",
+    "prompts": [
+      "写出 3 部邮箱、邮递或投递动作让你记住的动画。",
+      "列举 3 部等待一封信或一段消息很有情绪的动画。",
+      "先写 3 部一想到邮筒和信封就浮现的动画。"
+    ],
+    "answers": [
+          [
+                "紫罗兰永恒花园",
+                [
+                      "紫罗兰"
+                ],
+                "violet"
+          ],
+          [
+                "信蜂",
+                [
+                      "Tegami Bachi"
+                ],
+                "tegami-bachi"
+          ],
+          [
+                "魔女宅急便",
+                [
+                      "Kiki's Delivery Service"
+                ],
+                "kiki"
+          ],
+          [
+                "秒速5厘米",
+                [
+                      "秒速五厘米"
+                ],
+                "5cm"
+          ],
+          [
+                "文学少女",
+                [
+                      "Bungaku Shoujo"
+                ],
+                "bungaku"
+          ],
+          [
+                "玉响",
+                [
+                      "たまゆら"
+                ],
+                "tamayura"
+          ]
+    ]
+  },
+  {
+    "tag": "roadTrip",
+    "prompts": [
+      "列举 3 部远行、坐车或一路移动让你记住的动画。",
+      "写出 3 部旅行途中比目的地更重要的动画。",
+      "先写 3 部一想到路上风景就浮现的动画。"
+    ],
+    "answers": [
+      [
+        "比宇宙更远的地方",
+        [
+          "宇宙更远"
+        ],
+        "yorimoi"
+      ],
+      [
+        "摇曳露营",
+        [
+          "露营"
+        ],
+        "yuru-camp"
+      ],
+      [
+        "奇巧计程车",
+        [
+          "ODDTAXI"
+        ],
+        "odd-taxi"
+      ],
+      [
+        "少女终末旅行",
+        [
+          "少女终末"
+        ],
+        "girls-last-tour"
+      ],
+      [
+        "悠哉日常大王",
+        [
+          "喵帕斯"
+        ],
+        "non-non"
+      ],
+      [
+        "放学后海堤日记",
+        [
+          "海堤日记"
+        ],
+        "teibou"
+      ]
+    ]
+  },
+  {
+    "tag": "dance",
+    "prompts": [
+      "写出 3 部舞蹈、排练动作或群体走位让你记住的动画。",
+      "列举 3 部角色身体动作比台词更抢眼的动画。",
+      "先写 3 部一想到舞步和节奏就浮现的动画。"
+    ],
+    "answers": [
+      [
+        "舞动青春",
+        [
+          "Ballroom e Youkoso"
+        ],
+        "ballroom"
+      ],
+      [
+        "偶像大师",
+        [
+          "IM@S"
+        ],
+        "idolmaster"
+      ],
+      [
+        "Love Live!",
+        [
+          "LL"
+        ],
+        "lovelive"
+      ],
+      [
+        "佐贺偶像是传奇",
+        [
+          "佐贺偶像"
+        ],
+        "zombieland"
+      ],
+      [
+        "Wake Up, Girls!",
+        [
+          "WUG"
+        ],
+        "wug"
+      ],
+      [
+        "光之美少女",
+        [
+          "Precure"
+        ],
+        "precure"
+      ]
+    ]
+  },
+  {
+    "tag": "workDesk",
+    "prompts": [
+      "列举 3 部办公桌、工位或制作现场让你记住的动画。",
+      "写出 3 部工作细节比恋爱或战斗更有存在感的动画。",
+      "先写 3 部一想到电脑桌和截稿就浮现的动画。"
+    ],
+    "answers": [
+      [
+        "白箱",
+        [
+          "SHIROBAKO"
+        ],
+        "shirobako"
+      ],
+      [
+        "NEW GAME!",
+        [
+          "newgame"
+        ],
+        "new-game"
+      ],
+      [
+        "樱花任务",
+        [
+          "Sakura Quest"
+        ],
+        "sakura-quest"
+      ],
+      [
+        "舟を編む",
+        [
+          "编舟记"
+        ],
+        "fune-amu"
+      ],
+      [
+        "爆漫王。",
+        [
+          "食梦者"
+        ],
+        "bakuman"
+      ],
+      [
+        "动画同好会",
+        [
+          "Anime-Gataris"
+        ],
+        "anime-gataris"
+      ]
+    ]
+  },
+  {
+    "tag": "sunset",
+    "prompts": [
+      "写出 3 部夕阳、放学路或傍晚天空让你记住的动画。",
+      "列举 3 部黄昏画面和角色情绪贴得很近的动画。",
+      "先写 3 部一想到橘色天空就浮现的动画。"
+    ],
+    "answers": [
+      [
+        "秒速5厘米",
+        [
+          "秒速五厘米"
+        ],
+        "5cm"
+      ],
+      [
+        "声之形",
+        [
+          "电影声之形"
+        ],
+        "koe"
+      ],
+      [
+        "月色真美",
+        [
+          "月色"
+        ],
+        "tsuki"
+      ],
+      [
+        "来自风平浪静的明天",
+        [
+          "风平浪静"
+        ],
+        "nagi-asu"
+      ],
+      [
+        "夏目友人帐",
+        [
+          "夏目"
+        ],
+        "natsume"
+      ],
+      [
+        "比宇宙更远的地方",
+        [
+          "宇宙更远"
+        ],
+        "yorimoi"
+      ]
+    ]
+  }
+];
+
+const concreteFillTopics = concreteFillMotifs.flatMap((motif) =>
+  motif.prompts.map((prompt, promptIndex) => ({
+    tag: motif.tag + "-" + String(promptIndex + 1),
+    prompt,
+    answers: motif.answers,
+    difficulty: motif.difficulty,
+  })),
+);
 
 function hashText(value: string) {
   let hash = 2166136261;
@@ -153,111 +2304,6 @@ const characterBase: CharacterSeed[] = [
   { id: "chiyo", subjectId: "nozaki", name: "佐仓千代", aliases: ["千代"], attributes: ["masochist"], ordinary: false },
 ];
 
-const referenceFillGroups: FillGroup[] = [
-  {
-    tag: "body-sex-change",
-    prompt: "说出 5 位来自不同作品的、在肉体意义上既当过男人又当过女人的动画角色。",
-    answers: [
-      ["早乙女乱马", ["乱马", "乱马1/2"], "ranma"],
-      ["天上欧蒂娜", ["欧蒂娜", "少女革命"], "revolutionary-girl"],
-      ["藤咲凪彦", ["藤咲抚子", "守护甜心"], "shugo-chara"],
-      ["漆原琉华", ["琉华子", "Steins;Gate"], "steins-gate"],
-      ["恩维", ["Envy", "钢之炼金术师"], "fullmetal"],
-      ["鸟羽美波", ["肯普法", "Kampfer"], "kampfer"],
-    ],
-    difficulty: "hard",
-  },
-  {
-    tag: "long-haired-male",
-    prompt: "说出 5 位长发的男性动画角色。",
-    answers: [
-      ["桂小太郎", ["假发", "银魂"], "gintama"],
-      ["杀生丸", ["犬夜叉"], "inuyasha"],
-      ["藏马", ["妖狐藏马", "幽游白书"], "yu-yu"],
-      ["绯村剑心", ["浪客剑心"], "kenshin"],
-      ["迪卢木多", ["Fate/Zero"], "fate-zero"],
-      ["蓝染惣右介", ["蓝染", "死神"], "bleach"],
-      ["银古", ["虫师"], "mushishi"],
-    ],
-  },
-  {
-    tag: "eye-power",
-    prompt: "说出 5 位来自不同作品的、眼睛有特殊能力的动画角色。",
-    answers: [
-      ["宇智波佐助", ["佐助", "写轮眼"], "naruto"],
-      ["鲁路修", ["Geass", "反叛的鲁路修"], "code-geass"],
-      ["两仪式", ["直死之魔眼", "空之境界"], "kara-no-kyoukai"],
-      ["五条悟", ["六眼", "咒术回战"], "jjk"],
-      ["酷拉皮卡", ["火红眼", "猎人"], "hunter"],
-      ["金木研", ["东京喰种"], "tokyo-ghoul"],
-      ["日向宁次", ["白眼", "火影忍者"], "naruto-neji"],
-    ],
-  },
-  {
-    tag: "season-title",
-    prompt: "说出 5 个标题中带有春、夏、秋或冬的动画名称，每部算一个。",
-    answers: [
-      ["夏目友人帐", ["夏目"], "natsume"],
-      ["春宵苦短，少女前进吧！", ["春宵苦短少女前进吧"], "spring-night"],
-      ["冬季花园", ["Winter Garden"], "winter-garden"],
-      ["秋之回忆", ["Memories Off"], "autumn-memory"],
-      ["夏日重现", ["Summer Time Rendering"], "summer-render"],
-      ["凉宫春日的忧郁", ["凉宫春日"], "haruhi"],
-      ["夏色奇迹", ["夏色キセキ"], "summer-colors"],
-    ],
-    difficulty: "easy",
-  },
-  {
-    tag: "live-action-before-anime",
-    prompt: "说出 5 个改编真人影视作品比改编动画更早的漫画。",
-    answers: [
-      ["花样男子", ["流星花园"], "hana-yori"],
-      ["交响情人梦", ["Nodame Cantabile"], "nodame"],
-      ["极道鲜师", ["Gokusen"], "gokusen"],
-      ["欺诈游戏", ["诈欺游戏", "Liar Game"], "liar-game"],
-      ["孤独的美食家", ["Kodoku no Gourmet"], "kodoku"],
-      ["深夜食堂", ["Shinya Shokudo"], "shinya"],
-    ],
-    difficulty: "hard",
-  },
-  {
-    tag: "masochist",
-    prompt: "说出 5 个属性包含抖 M 的动画角色。",
-    answers: [
-      ["达克妮斯", ["Darkness", "为美好的世界献上祝福"], "konosuba"],
-      ["猿飞菖蒲", ["小猿", "银魂"], "gintama"],
-      ["白井黑子", ["黑子", "某科学的超电磁炮"], "railgun"],
-      ["姬路瑞希", ["笨蛋测验召唤兽"], "baka-test"],
-      ["神崎兰子", ["偶像大师灰姑娘女孩"], "idolmaster"],
-      ["山田葵", ["迷糊餐厅"], "working"],
-      ["佐仓千代", ["月刊少女野崎君"], "nozaki"],
-    ],
-  },
-];
-
-const listingPromptStyles = [
-  (prompt: string) => `${prompt} 先写下你第一时间想到的名字。`,
-  (prompt: string) => `给你 10 秒钟，${prompt.replace(/^说出\s*/, "写出 ")} 哪一个最先浮现？`,
-  (prompt: string) => `不搜索，凭第一反应，${prompt.replace(/^说出\s*/, "列举 ")}`,
-  (prompt: string) => `${prompt} 可以写中文名、简称或常见外号。`,
-  (prompt: string) => `${prompt} 哪个答案是你最先想到的？`,
-  (prompt: string) => `先写最确定的，再补足到 5 个：${prompt}`,
-  (prompt: string) => `${prompt} 不需要解释出处，只要名称能明确指向答案。`,
-  (prompt: string) => `按动画观众常用叫法作答，${prompt.replace(/^说出\s*/, "写出 ")}`,
-  (prompt: string) => `${prompt} 如果有外号或简称，也可以直接写。`,
-  (prompt: string) => `从你记得最清楚的角色或作品开始，${prompt.replace(/^说出\s*/, "列出 ")}`,
-  (prompt: string) => `${prompt} 其中哪一个你现在还有画面感？`,
-  (prompt: string) => `不要纠结完整官方译名，${prompt.replace(/^说出\s*/, "给出 ")}`,
-  (prompt: string) => `${prompt} 同一个标准答案重复写只算一次。`,
-  (prompt: string) => `请从不同作品和常见称呼里回忆，${prompt.replace(/^说出\s*/, "写出 ")}`,
-  (prompt: string) => `${prompt} 你脑海里先跳出来的是哪一个？`,
-  (prompt: string) => `把最有把握的 5 个写出来：${prompt}`,
-  (prompt: string) => `${prompt} 标点、空格和常见简称不会影响判断。`,
-  (prompt: string) => `按你平时会怎么称呼它来写，${prompt.replace(/^说出\s*/, "列举 ")}`,
-  (prompt: string) => `${prompt} 不要求排序，先想到哪个就先写哪个。`,
-  (prompt: string) => `回忆一下你看过或听过的作品，${prompt.replace(/^说出\s*/, "写出 ")}`,
-];
-
 function answer(id: string, text: string, aliases: readonly string[], group: string, subjectId?: string, characterId?: string): QuestionAnswer {
   return { id, text, aliases: [...aliases], answerGroup: group, subjectId, characterId };
 }
@@ -315,31 +2361,26 @@ function makeImages(subjects: Subject[], characters: Character[]): ImageAsset[] 
 }
 
 function makeFillQuestions(): Question[] {
-  const questions: Question[] = [];
+  return concreteFillTopics.map((topic, index) => {
+    const answerOffset = index % topic.answers.length;
+    const rotatedAnswers = [...topic.answers.slice(answerOffset), ...topic.answers.slice(0, answerOffset)];
 
-  for (let index = 0; questions.length < 120; index += 1) {
-    const group = referenceFillGroups[index % referenceFillGroups.length];
-    const styleIndex = Math.floor(index / referenceFillGroups.length) % listingPromptStyles.length;
-    const answerOffset = index % group.answers.length;
-    const rotatedAnswers = [...group.answers.slice(answerOffset), ...group.answers.slice(0, answerOffset)];
-
-    questions.push({
-      id: `fill-${String(index + 1).padStart(3, "0")}-${group.tag}`,
+    return {
+      id: "fill-" + String(index + 1).padStart(3, "0") + "-" + topic.tag,
       type: "fill",
-      prompt: listingPromptStyles[styleIndex](group.prompt),
-      difficulty: group.difficulty ?? (styleIndex % 5 === 0 ? "easy" : styleIndex % 3 === 0 ? "hard" : "normal"),
-      tags: ["reference-fill", group.tag],
+      prompt: topic.prompt,
+      difficulty: topic.difficulty ?? (index % 11 === 0 ? "easy" : index % 7 === 0 ? "hard" : "normal"),
+      tags: ["question-bank-design", "concrete-memory", topic.tag],
       enabled: true,
       points: 1,
-      requiredCount: 5,
+      requiredCount: 3,
       source: "question-bank-design",
       answers: rotatedAnswers.map(([text, aliases, answerGroup], answerIndex) =>
-        answer(`ans-${group.tag}-${index}-${answerIndex}`, text, aliases, answerGroup, answerGroup),
+        answer("ans-" + topic.tag + "-" + answerIndex, text, aliases, answerGroup, answerGroup),
       ),
       choices: [],
-    });
-  }
-  return questions;
+    };
+  });
 }
 
 function imageKindFromUrl(url: string) {
