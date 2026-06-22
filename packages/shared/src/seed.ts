@@ -1,4 +1,5 @@
 import { containsBannedContent } from "./answer.js";
+import { legacyImageChoices, legacyPixelReveals } from "./legacy-media.js";
 import { realCharacterImages, realCoverImages } from "./real-images.js";
 import type { Character, ImageAsset, Question, QuestionAnswer, SeedData, Subject } from "./types.js";
 
@@ -242,7 +243,7 @@ const generatedFillThemes = [
   { tag: "mecha-heavy", prompt: "说出 5 部机体、驾驶员或巨大兵器明显影响剧情的动画。", subjectTags: ["mecha"] },
   { tag: "weird-experiment", prompt: "说出 5 部气质偏实验、怪异或意识流的动画。", subjectTags: ["weird"] },
   { tag: "battle-supernatural", prompt: "说出 5 部战斗体系依赖超自然能力的动画。", subjectTags: ["battle", "supernatural"] },
-  { tag: "normal-food-life", prompt: "说出 5 部现实世界观里日常、食物或生活细节占比很高的动画。", subjectTags: ["normal-world"] },
+  { tag: "normal-food-life", prompt: "说出 5 部现实世界观里日常、社团、职业或生活细节占比很高的动画。", subjectTags: ["normal-world"] },
 ];
 
 function answer(id: string, text: string, aliases: readonly string[], group: string, subjectId?: string, characterId?: string): QuestionAnswer {
@@ -321,7 +322,7 @@ function makeGeneratedSubjectGroups(subjects: Subject[]): FillGroup[] {
     { tag: "supernatural", tags: ["supernatural"], prompt: "说出 5 部世界观里存在灵异、魔法、异能或其他超常规则的动画。" },
     { tag: "battle-supernatural", tags: ["battle", "supernatural"], prompt: "说出 5 部战斗体系依赖超自然能力的动画。" },
     { tag: "normal-music", tags: ["music", "normal-world"], prompt: "说出 5 部主要舞台接近现实、以音乐或乐队活动为核心的动画。" },
-    { tag: "normal-food-life", tags: ["normal-world"], prompt: "说出 5 部现实世界观里日常、食物或生活细节占比很高的动画。" },
+    { tag: "normal-food-life", tags: ["normal-world"], prompt: "说出 5 部现实世界观里日常、社团、职业或生活细节占比很高的动画。" },
     { tag: "season-title", tags: ["season-title"], prompt: "说出 5 个标题中带有春、夏、秋或冬的动画名称，每部算一个。", difficulty: "easy" as const },
     { tag: "live-action-before-anime", tags: ["live-action-before-anime"], prompt: "说出 5 个改编真人影视作品比改编动画更早的漫画。", difficulty: "hard" as const },
     { tag: "spirit", tags: ["spirit"], prompt: "说出 5 部妖怪、灵体或不可见存在会直接推动剧情的动画。" },
@@ -334,7 +335,7 @@ function makeGeneratedSubjectGroups(subjects: Subject[]): FillGroup[] {
     { tag: "mystery", tags: ["mystery"], prompt: "说出 5 部谜团、调查或悬疑结构占重要位置的动画。" },
     { tag: "high-score", tags: [], prompt: "说出 5 部 Bangumi 评分在 7.5 以上、口碑相对稳定的动画。", scoreMin: 7.5 },
     { tag: "mid-score", tags: [], prompt: "说出 5 部 Bangumi 评分在 5.0 以上但不属于满分神作讨论核心的动画。", scoreMin: 5.0, scoreMax: 8.1 },
-    { tag: "normal-adult", tags: ["normal-world"], prompt: "说出 5 部更接近成年生活、职业压力或社会关系的现实向动画。" },
+    { tag: "normal-adult", tags: ["normal-world"], prompt: "说出 5 部现实世界观里角色关系、工作、社团或生活烦恼占核心的动画。" },
     { tag: "fantasy-supernatural", tags: ["fantasy", "supernatural"], prompt: "说出 5 部奇幻设定与冒险、种族或异世界规则相关的动画。" },
     { tag: "school-supernatural", tags: ["school", "supernatural"], prompt: "说出 5 部校园框架下仍存在异常事件或超常规则的动画。" },
   ];
@@ -360,10 +361,10 @@ function makeGeneratedCharacterGroups(characters: Character[]): FillGroup[] {
     { tag: "long-haired-male", prompt: "说出 5 位长发的男性动画角色。", predicate: (character: Character) => character.isLongHairedMale === true },
     { tag: "eye-power", prompt: "说出 5 位来自不同作品、眼睛有特殊能力的动画角色。", predicate: (character: Character) => character.hasEyePower === true },
     { tag: "masochist", prompt: "说出 5 个属性包含抖 M 的动画角色。", predicate: (character: Character) => character.isMasochist === true, difficulty: "hard" as const },
-    { tag: "ability-user", prompt: "说出 5 位能力、魔术、忍术或异能会影响战斗方式的动画角色。", predicate: (character: Character) => character.isOrdinaryHuman !== true },
+    { tag: "ability-user", prompt: "说出 5 位在战斗、剑术、魔术或异常设定中辨识度很高的动画角色。", predicate: (character: Character) => character.isOrdinaryHuman !== true },
     { tag: "normal-club-member", prompt: "说出 5 位主要出现在社团、学校或现实生活场景中的普通角色。", predicate: (character: Character) => character.isOrdinaryHuman === true },
     { tag: "distinct-work-character", prompt: "说出 5 位来自不同作品、能凭名字明确指向作品的动画角色。", predicate: (_character: Character) => true, difficulty: "easy" as const },
-    { tag: "supernatural-role", prompt: "说出 5 位所在作品包含超自然规则、本人也不是纯路人的角色。", predicate: (character: Character) => character.isOrdinaryHuman !== true },
+    { tag: "supernatural-role", prompt: "说出 5 位来自幻想、战斗或超常设定作品的主要动画角色。", predicate: (character: Character) => character.isOrdinaryHuman !== true },
     { tag: "body-sex-change", prompt: "说出 5 位来自不同作品的、在肉体意义上既当过男人又当过女人的动画角色。", predicate: (character: Character) => character.attributes.includes("body-sex-change"), difficulty: "hard" as const },
   ];
 
@@ -436,171 +437,51 @@ function makeFillQuestions(subjects: Subject[], characters: Character[]): Questi
   return questions;
 }
 
-function sampleCircular<T>(items: T[], start: number, count: number) {
-  return Array.from({ length: count }, (_, index) => items[(start + index) % items.length]).filter(Boolean);
+function imageKindFromUrl(url: string) {
+  return url.includes("/crt/") ? ("character" as const) : ("cover" as const);
 }
 
-function choice(id: string, imageUrl: string, imageKind: "character" | "screenshot" | "crop" | "cover", isCorrect: boolean, subjectId?: string, characterId?: string) {
-  return { id, imageUrl, imageKind, isCorrect, subjectId, characterId };
+function choice(id: string, imageUrl: string, imageKind: "character" | "screenshot" | "crop" | "cover", isCorrect: boolean, label?: string, subjectId?: string, characterId?: string) {
+  return { id, imageUrl, imageKind, label, isCorrect, subjectId, characterId };
 }
 
-function makeChoiceQuestions(subjects: Subject[], characters: Character[]): Question[] {
-  const ordinary = characters.filter((item) => item.isOrdinaryHuman);
-  const special = characters.filter((item) => !item.isOrdinaryHuman);
-  const high = subjects.filter((item) => item.score > 5);
-  const low = subjects.filter((item) => item.score <= 6.6);
-  const normalWorld = subjects.filter((item) => item.tags.includes("normal-world"));
-  const supernatural = subjects.filter((item) => item.tags.includes("supernatural"));
-  const music = subjects.filter((item) => item.tags.includes("music"));
-  const nonMusic = subjects.filter((item) => !item.tags.includes("music"));
-  const questions: Question[] = [];
-  const choiceAngles = [
-    "不要被构图和颜色误导。",
-    "只看设定层面的差异。",
-    "把角色技能和世界观分开判断。",
-    "注意普通技能不等于特殊能力。",
-    "优先判断作品的基本规则。",
-    "请按题干条件选满两个。",
-    "不要根据画面好看程度选择。",
-    "这题允许只凭作品气质排除。",
-    "请把明显超常识的选项排除掉。",
-    "注意日常系和异能系的边界。",
-    "优先选最符合题干的两个。",
-    "不要把运动能力当成超能力。",
-    "不要把职业技能当成特殊能力。",
-    "画面只是线索，条件才是答案。",
-    "请从八张图里做二选多判断。",
-    "这题更考设定而不是画面识别。",
-    "可以结合角色和作品双重信息。",
-    "注意有些作品画风正常但设定异常。",
-    "请排除魔法、异能、机体和灵异要素。",
-    "只提交两个你最确定的选项。",
-    "优先考虑作品世界观是否接近现实。",
-    "把道具线索和作品设定一起看。",
-    "不要被封面式构图干扰。",
-    "请按 Bangumi 条目或作品常识判断。",
-    "选错不会倒扣，但会浪费名额。",
-    "本题只按正确项给部分分。",
-    "请寻找题干条件最稳定的两个答案。",
-    "把日常能力和超自然能力区分开。",
-    "注意评分题只看是否高于阈值。",
-    "不要把同系列印象混到别的作品里。",
-  ];
-  const angle = (index: number) => choiceAngles[index % choiceAngles.length];
-
-  for (let index = 0; questions.length < 120; index += 1) {
-    const family = index % 4;
-    if (family === 0) {
-      const correct = sampleCircular(ordinary, index, 2);
-      const wrong = sampleCircular(special, index + 1, 6);
-      questions.push({
-        id: `choice-ordinary-${index}`,
-        type: "choice",
-        prompt: `请在图中的 8 个角色里找出两个没有特殊能力的普通人。${angle(Math.floor(index / 4))}`,
-        difficulty: index % 5 === 0 ? "easy" : "normal",
-        tags: ["new-choice", "ordinary-human", "character-image"],
-        enabled: true,
-        points: 4,
-        requiredCount: 2,
-        source: "curated-seed",
-        answers: [],
-        choices: [...correct, ...wrong].slice(0, 8).map((character, choiceIndex) =>
-          choice(`choice-ordinary-${index}-${choiceIndex}`, character.imageUrl, "character", correct.some((item) => item.id === character.id), character.subjectId, character.id),
-        ),
-      });
-    } else if (family === 1) {
-      const correct = sampleCircular(normalWorld, index, 2);
-      const wrong = sampleCircular(supernatural, index + 2, 6);
-      questions.push({
-        id: `choice-card-normal-${index}`,
-        type: "choice",
-        prompt: `请从手拿扑克牌的特写里找出两个正常世界观的动画。${angle(Math.floor(index / 4))}`,
-        difficulty: "hard",
-        tags: ["new-choice", "normal-world", "crop"],
-        enabled: true,
-        points: 4,
-        requiredCount: 2,
-        source: "curated-seed",
-        answers: [],
-        choices: [...correct, ...wrong].slice(0, 8).map((subject, choiceIndex) =>
-          choice(`choice-card-${index}-${choiceIndex}`, realImage("crop", `${subject.titleCn}-playing-cards-hand-${index}`, choiceIndex), "crop", correct.some((item) => item.id === subject.id), subject.id),
-        ),
-      });
-    } else if (family === 2) {
-      const correct = sampleCircular(high, index, 2);
-      const wrong = sampleCircular(low, index + 3, 6);
-      questions.push({
-        id: `choice-score-${index}`,
-        type: "choice",
-        prompt: `请在以下 8 个作品中选出两个 Bangumi 评分高于 5.0 的动画。${angle(Math.floor(index / 4))}`,
-        difficulty: "easy",
-        tags: ["new-choice", "bangumi-score", "screenshot"],
-        enabled: true,
-        points: 4,
-        requiredCount: 2,
-        source: "curated-seed",
-        answers: [],
-        choices: [...correct, ...wrong].slice(0, 8).map((subject, choiceIndex) =>
-          choice(`choice-score-${index}-${choiceIndex}`, realImage("screenshot", `${subject.titleCn}-recognizable-scene-${index}`, choiceIndex), "screenshot", correct.some((item) => item.id === subject.id), subject.id),
-        ),
-      });
-    } else {
-      const correct = sampleCircular(music, index, 2);
-      const wrong = sampleCircular(nonMusic, index + 4, 6);
-      questions.push({
-        id: `choice-music-${index}`,
-        type: "choice",
-        prompt: `请在 8 张局部画面中找出两个以音乐社团、乐队或演奏为核心的动画。${angle(Math.floor(index / 4))}`,
-        difficulty: "normal",
-        tags: ["new-choice", "music", "crop"],
-        enabled: true,
-        points: 4,
-        requiredCount: 2,
-        source: "curated-seed",
-        answers: [],
-        choices: [...correct, ...wrong].slice(0, 8).map((subject, choiceIndex) =>
-          choice(`choice-music-${index}-${choiceIndex}`, realImage("crop", `${subject.titleCn}-instrument-stage-${index}`, choiceIndex), "crop", correct.some((item) => item.id === subject.id), subject.id),
-        ),
-      });
-    }
-  }
-
-  return questions.filter((question) => question.choices.length === 8 && question.choices.length % 2 === 0);
-}
-
-function makePixelQuestions(subjects: Subject[]): Question[] {
-  const questions: Question[] = [];
-  const pixelPrompts = [
-    "色块逐渐揭开：猜这张图关联的动画作品。",
-    "只露出少量画面时，猜这张图属于哪部动画。",
-    "根据随机显现的色块，判断这张图关联的作品。",
-    "从局部色彩和构图线索里猜动画名称。",
-    "遮挡逐步减少：写出这张图最可能对应的动画。",
-    "先看一个色块，再逐步增加线索，猜对应作品。",
-    "根据画面局部元素，判断是哪部动画。",
-    "色块题：请猜出这张图背后的动画作品。",
-    "从被遮挡的画面里识别动画标题或常用简称。",
-    "随着更多色块显现，猜这张图对应哪部动画。",
-  ];
-  for (let index = 0; questions.length < 120; index += 1) {
-    const subject = subjects[index % subjects.length];
-    questions.push({
-      id: `pixel-${subject.id}-${Math.floor(index / subjects.length)}`,
-      type: "pixel",
-      prompt: `${pixelPrompts[index % pixelPrompts.length]}（${subject.tags[0] ?? "动画"}线索 · 随机序列 ${index + 1}）`,
-      difficulty: index % 4 === 0 ? "easy" : "normal",
-      tags: ["new-pixel", ...subject.tags],
+function makeChoiceQuestions(): Question[] {
+  return legacyImageChoices.map((legacy, index) => {
+    const correctIds = new Set<string>(legacy.correctChoiceIds);
+    return {
+      id: `choice-${legacy.id}`,
+      type: "choice",
+      prompt: legacy.prompt,
+      difficulty: index % 5 === 0 ? "easy" : index % 3 === 0 ? "hard" : "normal",
+      tags: ["new-choice", "legacy-bound-media"],
       enabled: true,
       points: 4,
-      requiredCount: 1,
-      maxAttempts: 4,
-      source: "curated-seed",
-      answers: [answer(`pixel-answer-${subject.id}`, subject.titleCn, subject.aliases, subject.id, subject.id)],
-      choices: [],
-      imageUrl: realImage(index % 3 === 0 ? "character" : "screenshot", `${subject.titleCn}-pixel-${index}`),
-    });
-  }
-  return questions;
+      requiredCount: legacy.correctChoiceIds.length,
+      source: "legacy-bangumi-media",
+      answers: [],
+      choices: legacy.choices.map((item) =>
+        choice(`choice-${legacy.id}-${item.id}`, item.image, imageKindFromUrl(item.image), correctIds.has(item.id), item.label),
+      ),
+    };
+  });
+}
+
+function makePixelQuestions(): Question[] {
+  return legacyPixelReveals.map((legacy, index) => ({
+    id: `pixel-${index + 1}-${legacy.id}`,
+    type: "pixel",
+    prompt: legacy.prompt,
+    difficulty: index % 4 === 0 ? "easy" : "normal",
+    tags: ["new-pixel", "legacy-bound-media"],
+    enabled: true,
+    points: 4,
+    requiredCount: 1,
+    maxAttempts: 4,
+    source: "legacy-bangumi-media",
+    answers: [answer(`pixel-answer-${index}`, legacy.answer, legacy.aliases, legacy.answer)],
+    choices: [],
+    imageUrl: legacy.image,
+  }));
 }
 
 function uniqueQuestions(questions: Question[]) {
@@ -619,8 +500,8 @@ export function createSeedData(): SeedData {
   const images = makeImages(subjects, characters);
   const questions = [
     ...makeFillQuestions(subjects, characters),
-    ...makeChoiceQuestions(subjects, characters),
-    ...makePixelQuestions(subjects),
+    ...makeChoiceQuestions(),
+    ...makePixelQuestions(),
   ].filter((question) => !containsBannedContent(question));
   return { subjects, characters, images, questions };
 }

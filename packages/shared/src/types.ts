@@ -48,6 +48,7 @@ export type QuestionChoice = {
   id: string;
   imageUrl: string;
   imageKind: ImageKind;
+  label?: string;
   subjectId?: string;
   characterId?: string;
   isCorrect: boolean;

@@ -424,6 +424,16 @@ function LeaderboardPage({ leaderboard }: { leaderboard: LeaderboardEntry[] }) {
   );
 }
 
+function adminAnswerItems(question: Question) {
+  if (question.type === "choice") {
+    return question.choices.filter((choice) => choice.isCorrect).map((choice) => choice.label ?? choice.id);
+  }
+  return question.answers.map((answer) => {
+    const aliases = answer.aliases.length > 0 ? `（${answer.aliases.slice(0, 3).join(" / ")}）` : "";
+    return `${answer.text}${aliases}`;
+  });
+}
+
 function AdminPage({ onRefresh }: { onRefresh: () => Promise<void> }) {
   const [username, setUsername] = useState("admin");
   const [password, setPassword] = useState("");
@@ -516,6 +526,11 @@ function AdminPage({ onRefresh }: { onRefresh: () => Promise<void> }) {
               <span className="pill">{labelForType(question.type)}</span>
               <strong>{question.prompt}</strong>
               <small>{question.tags.join(" / ")} · {question.requiredCount} 个正确项</small>
+              <div className="admin-answer-list" aria-label="题目答案">
+                {adminAnswerItems(question).slice(0, 12).map((item) => (
+                  <span key={item}>{item}</span>
+                ))}
+              </div>
             </div>
             <button className={question.enabled ? "toggle-on" : "toggle-off"} onClick={() => toggleQuestion(question)}>
               {question.enabled ? "启用" : "停用"}
