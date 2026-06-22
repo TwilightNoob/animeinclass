@@ -1,0 +1,13 @@
+{
+  "name": "@anime-master/importer",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "import:bangumi": "tsx src/import-bangumi.ts"
+  },
+  "dependencies": {
+    "@anime-master/shared": "0.2.0"
+  }
+}

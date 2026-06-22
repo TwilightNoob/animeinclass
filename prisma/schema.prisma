@@ -1,0 +1,177 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum QuestionType {
+  fill
+  choice
+  pixel
+}
+
+enum ImageKind {
+  character
+  screenshot
+  crop
+  cover
+}
+
+model Subject {
+  id        String   @id
+  bangumiId Int?
+  title     String
+  titleCn   String
+  aliases   String[]
+  score     Float
+  tags      String[]
+  disabled  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  characters Character[]
+  images     ImageAsset[]
+  answers    QuestionAnswer[]
+  choices    QuestionChoice[]
+}
+
+model Character {
+  id                 String   @id
+  subjectId          String
+  name               String
+  aliases            String[]
+  imageUrl           String
+  attributes         String[]
+  isOrdinaryHuman    Boolean  @default(false)
+  isLongHairedMale   Boolean  @default(false)
+  hasEyePower        Boolean  @default(false)
+  isMasochist        Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  images  ImageAsset[]
+  answers QuestionAnswer[]
+  choices QuestionChoice[]
+}
+
+model ImageAsset {
+  id          String    @id
+  url         String
+  kind        ImageKind
+  source      String
+  subjectId   String?
+  characterId String?
+  createdAt   DateTime  @default(now())
+
+  subject   Subject?   @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  character Character? @relation(fields: [characterId], references: [id], onDelete: SetNull)
+}
+
+model Question {
+  id            String       @id
+  type          QuestionType
+  prompt        String       @unique
+  difficulty    String
+  tags          String[]
+  enabled       Boolean      @default(true)
+  points        Int
+  requiredCount Int
+  maxAttempts   Int?
+  source        String
+  imageUrl      String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  answers QuestionAnswer[]
+  choices QuestionChoice[]
+}
+
+model QuestionAnswer {
+  id          String  @id
+  questionId  String
+  text        String
+  aliases     String[]
+  answerGroup String?
+  subjectId   String?
+  characterId String?
+
+  question  Question   @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  subject   Subject?   @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  character Character? @relation(fields: [characterId], references: [id], onDelete: SetNull)
+}
+
+model QuestionChoice {
+  id          String    @id
+  questionId  String
+  imageUrl    String
+  imageKind   ImageKind
+  subjectId   String?
+  characterId String?
+  isCorrect   Boolean
+
+  question  Question   @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  subject   Subject?   @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  character Character? @relation(fields: [characterId], references: [id], onDelete: SetNull)
+}
+
+model QuizSession {
+  id            String   @id
+  playerKey     String
+  nickname      String?
+  status        String
+  startedAt     DateTime @default(now())
+  completedAt   DateTime?
+  totalScore    Int      @default(0)
+  fillScore      Int      @default(0)
+  choiceScore    Int      @default(0)
+  pixelScore     Int      @default(0)
+
+  questions QuizSessionQuestion[]
+  attempts  AnswerAttempt[]
+}
+
+model QuizSessionQuestion {
+  id            String @id
+  sessionId     String
+  questionId    String
+  order         Int
+  section       QuestionType
+  attempts      Int    @default(0)
+  answered      Boolean @default(false)
+  scoreAwarded  Int    @default(0)
+
+  session QuizSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}
+
+model AnswerAttempt {
+  id              String   @id
+  sessionId       String
+  questionId      String
+  rawAnswer       Json
+  scoreAwarded    Int
+  isCorrect       Boolean
+  matchedCount    Int
+  createdAt       DateTime @default(now())
+
+  session QuizSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}
+
+model QuestionExposure {
+  id         String   @id
+  playerKey  String
+  questionId String
+  shownAt    DateTime @default(now())
+  answered   Boolean  @default(false)
+  score      Int      @default(0)
+}
+
+model AdminUser {
+  id           String   @id
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}

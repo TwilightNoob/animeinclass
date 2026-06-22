@@ -1,0 +1,92 @@
+import { PrismaClient } from "@prisma/client";
+import { hash } from "bcryptjs";
+import { createSeedData } from "@anime-master/shared";
+
+const prisma = new PrismaClient();
+
+async function main() {
+  const seed = createSeedData();
+
+  for (const subject of seed.subjects) {
+    await prisma.subject.upsert({
+      where: { id: subject.id },
+      update: subject,
+      create: subject,
+    });
+  }
+
+  for (const character of seed.characters) {
+    await prisma.character.upsert({
+      where: { id: character.id },
+      update: character,
+      create: character,
+    });
+  }
+
+  for (const asset of seed.images) {
+    await prisma.imageAsset.upsert({
+      where: { id: asset.id },
+      update: asset,
+      create: asset,
+    });
+  }
+
+  for (const question of seed.questions) {
+    await prisma.question.upsert({
+      where: { id: question.id },
+      update: {
+        type: question.type,
+        prompt: question.prompt,
+        difficulty: question.difficulty,
+        tags: question.tags,
+        enabled: question.enabled,
+        points: question.points,
+        requiredCount: question.requiredCount,
+        maxAttempts: question.maxAttempts,
+        source: question.source,
+        imageUrl: question.imageUrl,
+      },
+      create: {
+        id: question.id,
+        type: question.type,
+        prompt: question.prompt,
+        difficulty: question.difficulty,
+        tags: question.tags,
+        enabled: question.enabled,
+        points: question.points,
+        requiredCount: question.requiredCount,
+        maxAttempts: question.maxAttempts,
+        source: question.source,
+        imageUrl: question.imageUrl,
+      },
+    });
+    await prisma.questionAnswer.deleteMany({ where: { questionId: question.id } });
+    await prisma.questionChoice.deleteMany({ where: { questionId: question.id } });
+    for (const answer of question.answers) {
+      await prisma.questionAnswer.create({ data: { ...answer, questionId: question.id } });
+    }
+    for (const choice of question.choices) {
+      await prisma.questionChoice.create({ data: { ...choice, questionId: question.id } });
+    }
+  }
+
+  await prisma.adminUser.upsert({
+    where: { username: "admin" },
+    update: {},
+    create: {
+      id: "admin",
+      username: "admin",
+      passwordHash: await hash("anime-admin", 12),
+    },
+  });
+
+  console.log(`Seeded ${seed.subjects.length} subjects, ${seed.characters.length} characters, ${seed.questions.length} questions.`);
+}
+
+main()
+  .finally(async () => prisma.$disconnect())
+  .catch(async (error) => {
+    console.error(error);
+    await prisma.$disconnect();
+    process.exit(1);
+  });

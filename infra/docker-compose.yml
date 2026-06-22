@@ -1,0 +1,67 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: anime_master
+      POSTGRES_USER: anime_master
+      POSTGRES_PASSWORD: anime_master
+    ports:
+      - "5432:5432"
+    volumes:
+      - anime-master-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U anime_master -d anime_master"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api-gateway:
+    image: node:22-alpine
+    working_dir: /workspace
+    command: sh -c "npm install && npm run build -w @anime-master/shared && npm run dev:api"
+    environment:
+      DATABASE_URL: postgresql://anime_master:anime_master@postgres:5432/anime_master
+      JWT_SECRET: anime-master-compose-secret
+    ports:
+      - "18000:3000"
+    volumes:
+      - ..:/workspace
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  content-service:
+    image: node:22-alpine
+    working_dir: /workspace
+    command: sh -c "npm install && npm run build -w @anime-master/shared && npm run dev -w @anime-master/content-service"
+    volumes:
+      - ..:/workspace
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  quiz-service:
+    image: node:22-alpine
+    working_dir: /workspace
+    command: sh -c "npm install && npm run build -w @anime-master/shared && npm run dev -w @anime-master/quiz-service"
+    volumes:
+      - ..:/workspace
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    image: node:22-alpine
+    working_dir: /workspace
+    command: sh -c "npm install && npm run dev -w @anime-master/web -- --host 0.0.0.0"
+    environment:
+      VITE_API_BASE_URL: http://127.0.0.1:18000
+    ports:
+      - "18073:5173"
+    volumes:
+      - ..:/workspace
+    depends_on:
+      - api-gateway
+
+volumes:
+  anime-master-postgres:
