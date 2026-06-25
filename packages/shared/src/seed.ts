@@ -2391,60 +2391,156 @@ function choice(id: string, imageUrl: string, imageKind: "character" | "screensh
   return { id, imageUrl, imageKind, label, isCorrect, subjectId, characterId };
 }
 
-const normalChoicePrompts = [
-  "只看图中人物和画面气质，选出两个更像发生在现实日常、社团或工作生活里的选项。",
-  "从 8 张图里选出两个最少依赖超自然力量、整体更贴近日常生活的选项。",
-  "根据服装、表情和画面氛围，选出两个更像普通现实世界里的选项。",
-  "不看文字提示，只凭画面判断，选出两个更接近校园、职场或旅行日常的选项。",
-  "选出两个你第一眼觉得没有明显战斗、魔法或异能气息的选项。",
-  "从这些图里找出两个更像轻日常、现实活动或普通生活片段的选项。",
-  "根据人物状态和背景质感，选出两个更不像奇幻战斗世界的选项。",
-  "选出两个更容易让你想到现实中的放学后、假日或工作场景的选项。",
-  "只看图，不借助名字，选出两个世界观更朴素、更接近日常的选项。",
-  "从 8 张图里选出两个更像普通人生活片段，而不是超常事件中心的选项。",
+type ChoiceImageSeed = {
+  id: string;
+  label: string;
+  image: string;
+};
+
+type ChoiceMotif = {
+  tag: string;
+  prompts: string[];
+  correctIds: string[];
+};
+
+const choiceMotifs: ChoiceMotif[] = [
+  {
+    tag: "water",
+    prompts: [
+      "只看图中人物、服装和画面气息，选出两个最容易让你想到海边、水面或潮湿空气的选项。",
+      "从 8 张图里选出两个更像和水域、海风、港口或潜水活动有关的选项。",
+      "不看名字，只凭画面印象，选出两个更有蓝色水面、海岸或水边生活感的选项。",
+    ],
+    correctIds: ["img-one-piece", "img-nagi-asu", "img-amanchu", "img-grand-blue", "img-children-sea", "img-kuragehime", "img-aria"],
+  },
+  {
+    tag: "journey",
+    prompts: [
+      "选出两个更像在路上、远行、漂泊或不断移动中的选项。",
+      "从 8 张图里找出两个更有旅行、边走边看世界或离开日常据点气息的选项。",
+      "只看画面气质，选出两个更容易让你想到旅途、车站、荒野或远方的选项。",
+    ],
+    correctIds: ["img-girls-last-tour", "img-kino", "img-aria", "img-yuru-camp", "img-one-piece", "img-mushishi", "img-spirited-away"],
+  },
+  {
+    tag: "supernatural",
+    prompts: [
+      "只看画面里的非日常气息，选出两个更像存在怪异、术式、诅咒或超常力量的选项。",
+      "从 8 张图里选出两个更不像普通现实，而像有异能、魔法或怪物规则的选项。",
+      "根据人物造型和画面氛围，选出两个更接近奇幻、怪异或超自然事件中心的选项。",
+    ],
+    correctIds: ["img-made-abyss", "img-land-lustrous", "img-naruto", "img-demon-slayer", "img-fullmetal", "img-railgun", "img-madoka", "img-natsume", "img-mononoke", "img-xxxholic", "img-dorohedoro"],
+  },
+  {
+    tag: "mecha-sf",
+    prompts: [
+      "选出两个更容易让你想到机体、近未来都市、实验设施或科幻感的选项。",
+      "从 8 张图里找出两个更有机械、赛博、太空或未来战争气息的选项。",
+      "只凭画面气质，选出两个更像科幻设定而不是普通日常的选项。",
+    ],
+    correctIds: ["img-lain", "img-texhnolyze", "img-evangelion", "img-gundam-0079", "img-code-geass", "img-patlabor", "img-macross", "img-kaiba", "img-sonny-boy"],
+  },
+  {
+    tag: "performance",
+    prompts: [
+      "选出两个更容易让你想到舞台、演出、排练或用身体表现情绪的选项。",
+      "从 8 张图里找出两个更像围绕表演、镜头、舞台或观众视线展开的选项。",
+      "只看人物姿态和画面张力，选出两个更有登台、演出或展示感的选项。",
+    ],
+    correctIds: ["img-k-on", "img-bocchi", "img-girls-band-cry", "img-beck", "img-kids-slope", "img-hibike", "img-macross", "img-perfect-blue", "img-akiba-maid"],
+  },
+  {
+    tag: "work",
+    prompts: [
+      "选出两个更像和工作现场、制作流程、服务业或职业压力有关的选项。",
+      "从 8 张图里找出两个更有工位、后台、店铺或成年人工作气息的选项。",
+      "只看画面氛围，选出两个更像角色正在被工作、委托或现场事务推着走的选项。",
+    ],
+    correctIds: ["img-shirobako", "img-odd-taxi", "img-akiba-maid", "img-eizouken", "img-perfect-blue", "img-paprika", "img-patlabor"],
+  },
+  {
+    tag: "surreal",
+    prompts: [
+      "选出两个画面气质更古怪、更像梦境、幻觉或现实边界被扭曲的选项。",
+      "从 8 张图里找出两个更不稳定、更有实验感或意识流味道的选项。",
+      "只看色彩和构图气质，选出两个更像现实规则随时会变形的选项。",
+    ],
+    correctIds: ["img-paprika", "img-kaiba", "img-sonny-boy", "img-tatami", "img-mononoke", "img-dorohedoro", "img-perfect-blue", "img-lain"],
+  },
+  {
+    tag: "traditional",
+    prompts: [
+      "选出两个更容易让你想到旧街、神怪传闻、传统空间或古风生活气息的选项。",
+      "从 8 张图里找出两个更有民俗、老房子、手艺或非现代都市感的选项。",
+      "只看画面气质，选出两个更接近传统场所、乡土记忆或古典怪谈的选项。",
+    ],
+    correctIds: ["img-natsume", "img-mushishi", "img-mononoke", "img-rakugo", "img-spirited-away", "img-xxxholic", "img-barakamon"],
+  },
+  {
+    tag: "school-club",
+    prompts: [
+      "选出两个更像围绕学校、社团、放学后关系或同伴活动展开的选项。",
+      "从 8 张图里找出两个更有教室、部室、练习或青春群像气息的选项。",
+      "只看人物年龄感和场景气质，选出两个更像校园或社团故事的选项。",
+    ],
+    correctIds: ["img-k-on", "img-bocchi", "img-hibike", "img-ping-pong", "img-eizouken", "img-march-lion", "img-non-non-biyori", "img-yuru-camp"],
+  },
+  {
+    tag: "battle",
+    prompts: [
+      "选出两个更像会出现正面对抗、战斗队伍或高风险冲突的选项。",
+      "从 8 张图里找出两个更有战斗、追逐、敌我阵营或危险任务气息的选项。",
+      "只凭人物造型和画面张力，选出两个更不像平稳日常、而像冲突现场的选项。",
+    ],
+    correctIds: ["img-naruto", "img-demon-slayer", "img-fullmetal", "img-railgun", "img-code-geass", "img-gurren-lagann", "img-gundam-0079", "img-evangelion", "img-dorohedoro"],
+  },
 ];
 
-const musicChoicePrompts = [
-  "只看图中人物和画面气质，选出两个最容易让你想到乐队、演奏或舞台活动的选项。",
-  "从 8 张图里选出两个和音乐练习、合奏、演出氛围关系更深的选项。",
-  "根据服装、姿态和画面情绪，选出两个更像音乐社团或乐队故事的选项。",
-  "不看文字提示，只凭画面判断，选出两个最有排练室、舞台或乐器气息的选项。",
-  "选出两个你第一眼觉得更接近演奏、乐队成员或音乐青春片段的选项。",
-  "从这些图里找出两个更可能围绕音乐活动展开的选项。",
-  "根据人物造型和整体氛围，选出两个更像音乐题材作品的选项。",
-  "选出两个更容易让你想到现场表演、合奏练习或乐队关系的选项。",
-  "只看图，不借助名字，选出两个音乐存在感更强的选项。",
-  "从 8 张图里选出两个更像会出现舞台、排练或演奏段落的选项。",
-];
+function uniqueChoiceImages() {
+  const images = new Map<string, ChoiceImageSeed>();
+  for (const legacy of legacyImageChoices) {
+    for (const item of legacy.choices) {
+      if (!images.has(item.id)) {
+        images.set(item.id, { id: item.id, label: item.label, image: item.image });
+      }
+    }
+  }
+  return [...images.values()];
+}
 
-function choicePromptFor(id: string, index: number) {
-  const prompts = id.startsWith("img-normal") ? normalChoicePrompts : musicChoicePrompts;
-  return `${prompts[index % prompts.length]}（第 ${index + 1} 组）`;
+function rotateItems<T>(items: T[], offset: number) {
+  const normalized = offset % items.length;
+  return [...items.slice(normalized), ...items.slice(0, normalized)];
 }
 
 function makeChoiceQuestions(): Question[] {
-  const safeChoices = legacyImageChoices.filter((legacy) => !legacy.id.startsWith("img-character-"));
-  const supplementalChoices = safeChoices.slice(0, 40).map((legacy, index) => ({
-    ...legacy,
-    id: `${legacy.id}-supplement-${index + 1}`,
-    choices: [...legacy.choices.slice(index % legacy.choices.length), ...legacy.choices.slice(0, index % legacy.choices.length)],
-  }));
-
-  return [...safeChoices, ...supplementalChoices].map((legacy, index) => {
-    const correctIds = new Set<string>(legacy.correctChoiceIds);
+  const imagePool = uniqueChoiceImages();
+  return Array.from({ length: 120 }, (_, index) => {
+    const motif = choiceMotifs[index % choiceMotifs.length];
+    const prompt = `${motif.prompts[Math.floor(index / choiceMotifs.length) % motif.prompts.length]}（第 ${index + 1} 组）`;
+    const correctItems = rotateItems(
+      motif.correctIds.map((id) => imagePool.find((item) => item.id === id)).filter((item): item is ChoiceImageSeed => Boolean(item)),
+      Math.floor(index / choiceMotifs.length),
+    ).slice(0, 2);
+    const correctIds = new Set(correctItems.map((item) => item.id));
+    const distractors = rotateItems(
+      imagePool.filter((item) => !correctIds.has(item.id) && !motif.correctIds.includes(item.id)),
+      index * 3,
+    ).slice(0, 6);
+    const options = rotateItems([...correctItems, ...distractors], index);
     return {
-      id: `choice-${legacy.id}`,
+      id: `choice-motif-${String(index + 1).padStart(3, "0")}-${motif.tag}`,
       type: "choice",
-      prompt: choicePromptFor(legacy.id, index),
+      prompt,
       difficulty: index % 5 === 0 ? "easy" : index % 3 === 0 ? "hard" : "normal",
-      tags: ["new-choice", "legacy-bound-media"],
+      tags: ["new-choice", "visual-motif", motif.tag],
       enabled: true,
       points: 4,
-      requiredCount: legacy.correctChoiceIds.length,
-      source: "legacy-bangumi-media",
+      requiredCount: 2,
+      source: "visual-motif-bank",
       answers: [],
-      choices: legacy.choices.map((item) =>
-        choice(`choice-${legacy.id}-${item.id}`, item.image, imageKindFromUrl(item.image), correctIds.has(item.id), item.label),
+      choices: options.map((item) =>
+        choice(`choice-motif-${String(index + 1).padStart(3, "0")}-${item.id}`, item.image, imageKindFromUrl(item.image), correctIds.has(item.id), item.label),
       ),
     };
   });
