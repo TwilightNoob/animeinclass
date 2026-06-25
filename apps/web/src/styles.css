@@ -414,6 +414,17 @@ h1 {
   background: #2f7467;
 }
 
+.answer-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(31, 52, 46, 0.28);
+  backdrop-filter: blur(3px);
+}
+
 .answer-review,
 .suggestion-review {
   display: grid;
@@ -425,10 +436,26 @@ h1 {
   box-shadow: 0 16px 36px rgba(55, 84, 73, 0.1);
 }
 
+.answer-review {
+  width: min(560px, 100%);
+  max-height: min(78vh, 680px);
+  overflow: auto;
+  background: #fffef8;
+  box-shadow: 0 24px 70px rgba(27, 56, 49, 0.24);
+}
+
 .answer-review h2 {
   margin: 0;
   color: #193832;
   font-size: 24px;
+}
+
+.modal-feedback {
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #fffdf8;
+  background: #2f7467;
+  font-weight: 800;
 }
 
 .answer-chip-group {

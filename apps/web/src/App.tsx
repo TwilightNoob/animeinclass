@@ -374,17 +374,20 @@ function QuizPage({ quiz, onFinish, onRetry }: { quiz: QuizStartResponse | null;
         </form>
       )}
 
-      {feedback && <div className="toast">{feedback}</div>}
+      {feedback && !currentResult && <div className="toast">{feedback}</div>}
       {currentResult && (
-        <AnswerReviewPanel
-          question={question}
-          result={currentResult}
-          rawAnswer={answer}
-          suggestionStatus={suggestionStatus}
-          onSuggest={submitSuggestion}
-          onNext={resetForNext}
-          isLast={index === questions.length - 1}
-        />
+        <div className="answer-modal" role="dialog" aria-modal="true" aria-label="作答结果">
+          <AnswerReviewPanel
+            question={question}
+            result={currentResult}
+            feedback={feedback}
+            rawAnswer={answer}
+            suggestionStatus={suggestionStatus}
+            onSuggest={submitSuggestion}
+            onNext={resetForNext}
+            isLast={index === questions.length - 1}
+          />
+        </div>
       )}
     </section>
   );
@@ -401,6 +404,7 @@ function choiceClassName(choiceId: string, selectedChoiceIds: string[], result: 
 function AnswerReviewPanel({
   question,
   result,
+  feedback,
   rawAnswer,
   suggestionStatus,
   onSuggest,
@@ -409,6 +413,7 @@ function AnswerReviewPanel({
 }: {
   question: PublicQuestion;
   result: AnswerResult;
+  feedback: string;
   rawAnswer: string;
   suggestionStatus: string;
   onSuggest: () => void;
@@ -421,6 +426,7 @@ function AnswerReviewPanel({
         <p className="eyebrow">作答结果</p>
         <h2>{result.correct ? "本题完成" : "本题未完全命中"}</h2>
       </div>
+      {feedback && <div className="modal-feedback">{feedback}</div>}
       {question.type === "fill" && (
         <>
           <AnswerChips title="你答对的答案" items={result.matchedAnswers ?? []} empty="这次没有命中已有答案。" />
