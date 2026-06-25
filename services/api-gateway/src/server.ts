@@ -6,6 +6,7 @@ import jwt from "jsonwebtoken";
 import {
   containsBannedContent,
   createSeedData,
+  matchesAnswer,
   pixelRevealCount,
   scoreChoiceQuestion,
   scoreFillQuestion,
@@ -15,9 +16,11 @@ import {
   type LeaderboardEntry,
   type PublicQuestion,
   type Question,
+  type QuestionAnswer,
   type QuestionType,
   type QuizSession,
   type Subject,
+  type SuggestedAnswer,
 } from "@anime-master/shared";
 
 const PORT = Number(process.env.PORT ?? 3000);
@@ -33,6 +36,7 @@ type Store = {
   sessions: QuizSession[];
   leaderboard: LeaderboardEntry[];
   exposures: Array<{ playerKey: string; questionId: string; shownAt: string; answered: boolean; score: number }>;
+  answerSuggestions: SuggestedAnswer[];
 };
 
 const seed = createSeedData();
@@ -43,6 +47,7 @@ const store: Store = {
   sessions: [],
   leaderboard: [],
   exposures: [],
+  answerSuggestions: [],
 };
 
 function uid(prefix: string) {
@@ -96,6 +101,20 @@ function getSessionOrThrow(sessionId: string) {
 function addScore(session: QuizSession, type: QuestionType, score: number) {
   session.sectionScores[type] += score;
   session.totalScore += score;
+}
+
+function correctAnswersFor(question: Question) {
+  return question.answers.map((answer) => answer.text);
+}
+
+function suggestionAnswer(id: string, text: string): QuestionAnswer {
+  const trimmed = text.trim();
+  return {
+    id,
+    text: trimmed,
+    aliases: [],
+    answerGroup: trimmed,
+  };
 }
 
 function requireAdmin(token?: string) {
@@ -174,14 +193,18 @@ app.post<{ Body: { answer?: string; selectedChoiceIds?: string[] }; Params: { se
     const sessionQuestion = session.questions.find((item) => item.questionId === request.params.questionId);
     if (!sessionQuestion) return reply.code(404).send({ error: "QUESTION_NOT_IN_SESSION" } as never);
     if (sessionQuestion.answered) {
+      const question = getQuestionOrThrow(request.params.questionId);
       return {
         correct: true,
         scoreAwarded: 0,
         totalScore: session.totalScore,
         sectionScores: session.sectionScores,
         matchedCount: 0,
-        requiredCount: 0,
+        requiredCount: question.requiredCount,
         finishedQuestion: true,
+        correctAnswers: correctAnswersFor(question),
+        correctChoiceIds: question.type === "choice" ? question.choices.filter((choice) => choice.isCorrect).map((choice) => choice.id) : undefined,
+        revealAll: question.type === "pixel",
       };
     }
 
@@ -208,6 +231,8 @@ app.post<{ Body: { answer?: string; selectedChoiceIds?: string[] }; Params: { se
       }
     }
 
+    const scoredDetails = scored as { matchedAnswers?: string[]; correctChoiceIds?: string[] };
+
     return {
       correct: scored.correct,
       scoreAwarded: scored.scoreAwarded,
@@ -218,7 +243,39 @@ app.post<{ Body: { answer?: string; selectedChoiceIds?: string[] }; Params: { se
       finishedQuestion,
       nextRevealCount: question.type === "pixel" && !finishedQuestion ? pixelRevealCount(sessionQuestion.attempts + 1) : undefined,
       correctAnswer: finishedQuestion && !scored.correct ? question.answers[0]?.text : undefined,
+      correctAnswers: finishedQuestion ? correctAnswersFor(question) : undefined,
+      matchedAnswers: question.type === "fill" ? scoredDetails.matchedAnswers : undefined,
+      correctChoiceIds: question.type === "choice" && finishedQuestion ? scoredDetails.correctChoiceIds : undefined,
+      revealAll: question.type === "pixel" && finishedQuestion,
     };
+  },
+);
+
+app.post<{ Body: { answer: string }; Params: { sessionId: string; questionId: string } }>(
+  "/api/quiz/:sessionId/questions/:questionId/suggestions",
+  async (request, reply) => {
+    const session = getSessionOrThrow(request.params.sessionId);
+    const question = getQuestionOrThrow(request.params.questionId);
+    if (question.type !== "fill") return reply.code(400).send({ error: "ONLY_FILL_QUESTIONS_SUPPORT_SUGGESTIONS" });
+    const rawAnswer = request.body.answer?.trim();
+    if (!rawAnswer) return reply.code(400).send({ error: "ANSWER_REQUIRED" });
+    if (containsBannedContent(rawAnswer)) return reply.code(400).send({ error: "BANNED_CONTENT" });
+    const normalizedAnswers = rawAnswer
+      .split(/[\n,，、;；\s]+/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+    const suggestion: SuggestedAnswer = {
+      id: uid("suggestion"),
+      questionId: question.id,
+      questionPrompt: question.prompt,
+      playerKey: session.playerKey,
+      rawAnswer,
+      normalizedAnswers,
+      status: "pending",
+      createdAt: new Date().toISOString(),
+    };
+    store.answerSuggestions.push(suggestion);
+    return suggestion;
   },
 );
 
@@ -269,6 +326,41 @@ app.get("/api/admin/me", async (request, reply) => {
 app.get("/api/admin/questions", async (request, reply) => {
   if (!requireAdmin(request.cookies.admin_token)) return reply.code(401).send({ error: "UNAUTHORIZED" });
   return store.questions;
+});
+
+app.get("/api/admin/answer-suggestions", async (request, reply) => {
+  if (!requireAdmin(request.cookies.admin_token)) return reply.code(401).send({ error: "UNAUTHORIZED" });
+  return store.answerSuggestions.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+});
+
+app.post<{ Params: { suggestionId: string } }>("/api/admin/answer-suggestions/:suggestionId/approve", async (request, reply) => {
+  if (!requireAdmin(request.cookies.admin_token)) return reply.code(401).send({ error: "UNAUTHORIZED" });
+  const suggestion = store.answerSuggestions.find((item) => item.id === request.params.suggestionId);
+  if (!suggestion) return reply.code(404).send({ error: "NOT_FOUND" });
+  if (suggestion.status !== "pending") return suggestion;
+  const question = store.questions.find((item) => item.id === suggestion.questionId && item.type === "fill");
+  if (!question) return reply.code(404).send({ error: "QUESTION_NOT_FOUND" });
+  const additions = suggestion.normalizedAnswers.filter(
+    (item) =>
+      item &&
+      !containsBannedContent(item) &&
+      !question.answers.some((answer) => [answer.text, ...answer.aliases].some((candidate) => matchesAnswer(item, candidate))),
+  );
+  question.answers.push(
+    ...additions.map((item, index) => suggestionAnswer(`ans-${question.id}-${suggestion.id}-${index}`, item)),
+  );
+  suggestion.status = "approved";
+  suggestion.reviewedAt = new Date().toISOString();
+  return { suggestion, question };
+});
+
+app.post<{ Params: { suggestionId: string } }>("/api/admin/answer-suggestions/:suggestionId/reject", async (request, reply) => {
+  if (!requireAdmin(request.cookies.admin_token)) return reply.code(401).send({ error: "UNAUTHORIZED" });
+  const suggestion = store.answerSuggestions.find((item) => item.id === request.params.suggestionId);
+  if (!suggestion) return reply.code(404).send({ error: "NOT_FOUND" });
+  suggestion.status = "rejected";
+  suggestion.reviewedAt = new Date().toISOString();
+  return suggestion;
 });
 
 app.patch<{ Body: Partial<Question>; Params: { questionId: string } }>("/api/admin/questions/:questionId", async (request, reply) => {

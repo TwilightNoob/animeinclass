@@ -120,6 +120,22 @@ export type AnswerResult = {
   finishedQuestion: boolean;
   nextRevealCount?: number;
   correctAnswer?: string;
+  correctAnswers?: string[];
+  matchedAnswers?: string[];
+  correctChoiceIds?: string[];
+  revealAll?: boolean;
+};
+
+export type SuggestedAnswer = {
+  id: string;
+  questionId: string;
+  questionPrompt: string;
+  playerKey: string;
+  rawAnswer: string;
+  normalizedAnswers: string[];
+  status: "pending" | "approved" | "rejected";
+  createdAt: string;
+  reviewedAt?: string;
 };
 
 export type SeedData = {

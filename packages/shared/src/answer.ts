@@ -34,6 +34,7 @@ export function scoreFillQuestion(question: Question, rawAnswer: string) {
   const userAnswers = splitListAnswer(rawAnswer);
   const matchedAnswerIds = new Set<string>();
   const matchedGroups = new Set<string>();
+  const matchedAnswers: string[] = [];
 
   for (const userAnswer of userAnswers) {
     const match = question.answers.find((answer) =>
@@ -44,6 +45,7 @@ export function scoreFillQuestion(question: Question, rawAnswer: string) {
     if (matchedGroups.has(group)) continue;
     matchedGroups.add(group);
     matchedAnswerIds.add(match.id);
+    matchedAnswers.push(match.text);
   }
 
   const matchedCount = matchedAnswerIds.size;
@@ -52,6 +54,8 @@ export function scoreFillQuestion(question: Question, rawAnswer: string) {
     correct,
     matchedCount,
     scoreAwarded: correct ? question.points : 0,
+    matchedAnswerIds: [...matchedAnswerIds],
+    matchedAnswers,
   };
 }
 
@@ -64,6 +68,7 @@ export function scoreChoiceQuestion(question: Question, selectedChoiceIds: strin
     correct: matchedCount === correctIds.length,
     matchedCount,
     scoreAwarded,
+    correctChoiceIds: correctIds,
   };
 }
 

@@ -9,11 +9,12 @@ import {
   ListChecks,
   Loader2,
   LogOut,
+  MessageSquarePlus,
   RotateCcw,
   Sparkles,
   Trophy,
 } from "lucide-react";
-import { pixelRevealCount, type AnswerResult, type LeaderboardEntry, type PublicQuestion, type Question } from "@anime-master/shared";
+import { pixelRevealCount, type AnswerResult, type LeaderboardEntry, type PublicQuestion, type Question, type SuggestedAnswer } from "@anime-master/shared";
 
 type Page = "home" | "quiz" | "result" | "leaderboard" | "admin";
 type Stats = { questions: { fill: number; choice: number; pixel: number }; subjects: number; characters: number };
@@ -197,6 +198,8 @@ function QuizPage({ quiz, onFinish, onRetry }: { quiz: QuizStartResponse | null;
   const [selectedChoiceIds, setSelectedChoiceIds] = useState<string[]>([]);
   const [scores, setScores] = useState({ fill: 0, choice: 0, pixel: 0 });
   const [feedback, setFeedback] = useState("");
+  const [currentResult, setCurrentResult] = useState<AnswerResult | null>(null);
+  const [suggestionStatus, setSuggestionStatus] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [nickname, setNickname] = useState("");
   const [pixelAttempts, setPixelAttempts] = useState<Record<string, number>>({});
@@ -208,6 +211,8 @@ function QuizPage({ quiz, onFinish, onRetry }: { quiz: QuizStartResponse | null;
     setSelectedChoiceIds([]);
     setScores({ fill: 0, choice: 0, pixel: 0 });
     setFeedback("");
+    setCurrentResult(null);
+    setSuggestionStatus("");
     setNickname("");
     setPixelAttempts({});
     setTileOrders({});
@@ -239,6 +244,8 @@ function QuizPage({ quiz, onFinish, onRetry }: { quiz: QuizStartResponse | null;
     setAnswer("");
     setSelectedChoiceIds([]);
     setFeedback("");
+    setCurrentResult(null);
+    setSuggestionStatus("");
     setIndex((current) => current + 1);
   };
 
@@ -258,11 +265,25 @@ function QuizPage({ quiz, onFinish, onRetry }: { quiz: QuizStartResponse | null;
         setAnswer("");
         return;
       }
-      window.setTimeout(resetForNext, 650);
+      setCurrentResult(result);
     } catch (reason) {
       setFeedback(`提交失败：${String((reason as Error).message)}`);
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const submitSuggestion = async () => {
+    if (!question || question.type !== "fill" || !answer.trim()) return;
+    setSuggestionStatus("");
+    try {
+      await api<SuggestedAnswer>(`/api/quiz/${quiz.sessionId}/questions/${question.id}/suggestions`, {
+        method: "POST",
+        body: JSON.stringify({ answer }),
+      });
+      setSuggestionStatus("已提交给管理员审核。");
+    } catch (reason) {
+      setSuggestionStatus(`提交失败：${String((reason as Error).message)}`);
     }
   };
 
@@ -315,8 +336,8 @@ function QuizPage({ quiz, onFinish, onRetry }: { quiz: QuizStartResponse | null;
 
       {question.type === "fill" && (
         <form className="question-panel" onSubmit={submitAnswer}>
-          <textarea value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="用逗号、顿号、空格或换行分隔多个答案" autoFocus />
-          <button className="primary-btn" type="submit" disabled={submitting || !answer.trim()}>
+          <textarea value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="用逗号、顿号、空格或换行分隔多个答案" autoFocus disabled={Boolean(currentResult)} />
+          <button className="primary-btn" type="submit" disabled={submitting || !answer.trim() || Boolean(currentResult)}>
             提交答案
           </button>
         </form>
@@ -326,7 +347,7 @@ function QuizPage({ quiz, onFinish, onRetry }: { quiz: QuizStartResponse | null;
         <div className="question-panel">
           <div className="choice-grid">
             {question.choices.map((choice) => (
-              <button key={choice.id} className={selectedChoiceIds.includes(choice.id) ? "image-choice selected" : "image-choice"} onClick={() => {
+              <button key={choice.id} className={choiceClassName(choice.id, selectedChoiceIds, currentResult)} disabled={Boolean(currentResult)} onClick={() => {
                 setSelectedChoiceIds((current) => {
                   if (current.includes(choice.id)) return current.filter((id) => id !== choice.id);
                   if (current.length >= maxSelections) return [...current.slice(1), choice.id];
@@ -337,7 +358,7 @@ function QuizPage({ quiz, onFinish, onRetry }: { quiz: QuizStartResponse | null;
               </button>
             ))}
           </div>
-          <button className="primary-btn" onClick={() => submitAnswer()} disabled={submitting || selectedChoiceIds.length !== maxSelections}>
+          <button className="primary-btn" onClick={() => submitAnswer()} disabled={submitting || selectedChoiceIds.length !== maxSelections || Boolean(currentResult)}>
             提交选择
           </button>
         </div>
@@ -345,16 +366,95 @@ function QuizPage({ quiz, onFinish, onRetry }: { quiz: QuizStartResponse | null;
 
       {question.type === "pixel" && (
         <form className="question-panel" onSubmit={submitAnswer}>
-          <PixelReveal imageUrl={question.imageUrl ?? ""} visible={pixelRevealCount(currentAttempt)} tileOrder={tileOrder} />
-          <input value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="猜一个作品名或常见简称" />
-          <button className="primary-btn" type="submit" disabled={submitting || !answer.trim()}>
+          <PixelReveal imageUrl={question.imageUrl ?? ""} visible={currentResult?.revealAll ? 24 : pixelRevealCount(currentAttempt)} tileOrder={tileOrder} />
+          <input value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="猜一个作品名或常见简称" disabled={Boolean(currentResult)} />
+          <button className="primary-btn" type="submit" disabled={submitting || !answer.trim() || Boolean(currentResult)}>
             提交猜测
           </button>
         </form>
       )}
 
       {feedback && <div className="toast">{feedback}</div>}
+      {currentResult && (
+        <AnswerReviewPanel
+          question={question}
+          result={currentResult}
+          rawAnswer={answer}
+          suggestionStatus={suggestionStatus}
+          onSuggest={submitSuggestion}
+          onNext={resetForNext}
+          isLast={index === questions.length - 1}
+        />
+      )}
     </section>
+  );
+}
+
+function choiceClassName(choiceId: string, selectedChoiceIds: string[], result: AnswerResult | null) {
+  const names = ["image-choice"];
+  if (selectedChoiceIds.includes(choiceId)) names.push("selected");
+  if (result?.correctChoiceIds?.includes(choiceId)) names.push("correct");
+  if (result?.correctChoiceIds && selectedChoiceIds.includes(choiceId) && !result.correctChoiceIds.includes(choiceId)) names.push("wrong");
+  return names.join(" ");
+}
+
+function AnswerReviewPanel({
+  question,
+  result,
+  rawAnswer,
+  suggestionStatus,
+  onSuggest,
+  onNext,
+  isLast,
+}: {
+  question: PublicQuestion;
+  result: AnswerResult;
+  rawAnswer: string;
+  suggestionStatus: string;
+  onSuggest: () => void;
+  onNext: () => void;
+  isLast: boolean;
+}) {
+  return (
+    <div className="answer-review">
+      <div>
+        <p className="eyebrow">作答结果</p>
+        <h2>{result.correct ? "本题完成" : "本题未完全命中"}</h2>
+      </div>
+      {question.type === "fill" && (
+        <>
+          <AnswerChips title="你答对的答案" items={result.matchedAnswers ?? []} empty="这次没有命中已有答案。" />
+          <AnswerChips title="当前答案库示例" items={(result.correctAnswers ?? []).slice(0, 12)} empty="暂无可展示答案。" />
+          <div className="suggestion-box">
+            <p>如果你认为自己的答案也应该算对，可以提交给管理员审核。</p>
+            <button className="ghost-btn" type="button" onClick={onSuggest} disabled={!rawAnswer.trim() || suggestionStatus.startsWith("已提交")}>
+              <MessageSquarePlus size={18} />
+              提交我的答案
+            </button>
+            {suggestionStatus && <small>{suggestionStatus}</small>}
+          </div>
+        </>
+      )}
+      {question.type === "choice" && <p className="muted">绿色边框是正确选项；红色边框是本次误选项。选对的每一项都会计分。</p>}
+      {question.type === "pixel" && <AnswerChips title="正确答案" items={result.correctAnswers ?? []} empty="暂无可展示答案。" />}
+      <button className="primary-btn" type="button" onClick={onNext}>
+        {isLast ? "查看成绩" : "下一题"}
+      </button>
+    </div>
+  );
+}
+
+function AnswerChips({ title, items, empty }: { title: string; items: string[]; empty: string }) {
+  return (
+    <div className="answer-chip-group">
+      <strong>{title}</strong>
+      <div>
+        {items.length === 0 && <span className="muted">{empty}</span>}
+        {items.map((item) => (
+          <span key={item}>{item}</span>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -439,6 +539,7 @@ function AdminPage({ onRefresh }: { onRefresh: () => Promise<void> }) {
   const [password, setPassword] = useState("");
   const [loggedIn, setLoggedIn] = useState(false);
   const [questions, setQuestions] = useState<Question[]>([]);
+  const [suggestions, setSuggestions] = useState<SuggestedAnswer[]>([]);
   const [filter, setFilter] = useState<"all" | PublicQuestion["type"]>("all");
   const [message, setMessage] = useState("");
 
@@ -447,11 +548,16 @@ function AdminPage({ onRefresh }: { onRefresh: () => Promise<void> }) {
     setQuestions(next);
   };
 
+  const loadSuggestions = async () => {
+    const next = await api<SuggestedAnswer[]>("/api/admin/answer-suggestions");
+    setSuggestions(next);
+  };
+
   const login = async (event: FormEvent) => {
     event.preventDefault();
     await api("/api/admin/login", { method: "POST", body: JSON.stringify({ username, password }) });
     setLoggedIn(true);
-    await loadQuestions();
+    await Promise.all([loadQuestions(), loadSuggestions()]);
   };
 
   const toggleQuestion = async (question: Question) => {
@@ -467,13 +573,21 @@ function AdminPage({ onRefresh }: { onRefresh: () => Promise<void> }) {
     const result = await api<{ message: string }>("/api/admin/imports/bangumi", { method: "POST", body: "{}" });
     setMessage(result.message);
     await loadQuestions();
+    await loadSuggestions();
     await onRefresh();
+  };
+
+  const reviewSuggestion = async (suggestion: SuggestedAnswer, action: "approve" | "reject") => {
+    await api(`/api/admin/answer-suggestions/${suggestion.id}/${action}`, { method: "POST", body: "{}" });
+    await Promise.all([loadQuestions(), loadSuggestions()]);
+    setMessage(action === "approve" ? "已把用户答案加入答案库。" : "已驳回用户答案。");
   };
 
   const logout = async () => {
     await api("/api/admin/logout", { method: "POST", body: "{}" });
     setLoggedIn(false);
     setQuestions([]);
+    setSuggestions([]);
   };
 
   if (!loggedIn) {
@@ -512,6 +626,30 @@ function AdminPage({ onRefresh }: { onRefresh: () => Promise<void> }) {
         </div>
       </div>
       {message && <div className="notice">{message}</div>}
+      <section className="suggestion-review">
+        <div className="section-title">
+          <MessageSquarePlus size={20} />
+          <h2>用户补充答案</h2>
+        </div>
+        {suggestions.filter((item) => item.status === "pending").length === 0 && <p className="muted">暂无待审核答案。</p>}
+        {suggestions.filter((item) => item.status === "pending").map((suggestion) => (
+          <article className="suggestion-row" key={suggestion.id}>
+            <div>
+              <strong>{suggestion.rawAnswer}</strong>
+              <small>{suggestion.questionPrompt}</small>
+              <div className="admin-answer-list">
+                {suggestion.normalizedAnswers.map((item) => (
+                  <span key={item}>{item}</span>
+                ))}
+              </div>
+            </div>
+            <div className="suggestion-actions">
+              <button className="toggle-on" onClick={() => reviewSuggestion(suggestion, "approve")}>通过</button>
+              <button className="toggle-off" onClick={() => reviewSuggestion(suggestion, "reject")}>驳回</button>
+            </div>
+          </article>
+        ))}
+      </section>
       <div className="segmented">
         {(["all", "fill", "choice", "pixel"] as const).map((item) => (
           <button key={item} className={filter === item ? "active" : ""} onClick={() => setFilter(item)}>
