@@ -2391,14 +2391,42 @@ function choice(id: string, imageUrl: string, imageKind: "character" | "screensh
   return { id, imageUrl, imageKind, label, isCorrect, subjectId, characterId };
 }
 
+const normalChoicePrompts = [
+  "只看图中人物和画面气质，选出两个更像发生在现实日常、社团或工作生活里的选项。",
+  "从 8 张图里选出两个最少依赖超自然力量、整体更贴近日常生活的选项。",
+  "根据服装、表情和画面氛围，选出两个更像普通现实世界里的选项。",
+  "不看文字提示，只凭画面判断，选出两个更接近校园、职场或旅行日常的选项。",
+  "选出两个你第一眼觉得没有明显战斗、魔法或异能气息的选项。",
+  "从这些图里找出两个更像轻日常、现实活动或普通生活片段的选项。",
+  "根据人物状态和背景质感，选出两个更不像奇幻战斗世界的选项。",
+  "选出两个更容易让你想到现实中的放学后、假日或工作场景的选项。",
+  "只看图，不借助名字，选出两个世界观更朴素、更接近日常的选项。",
+  "从 8 张图里选出两个更像普通人生活片段，而不是超常事件中心的选项。",
+];
+
+const musicChoicePrompts = [
+  "只看图中人物和画面气质，选出两个最容易让你想到乐队、演奏或舞台活动的选项。",
+  "从 8 张图里选出两个和音乐练习、合奏、演出氛围关系更深的选项。",
+  "根据服装、姿态和画面情绪，选出两个更像音乐社团或乐队故事的选项。",
+  "不看文字提示，只凭画面判断，选出两个最有排练室、舞台或乐器气息的选项。",
+  "选出两个你第一眼觉得更接近演奏、乐队成员或音乐青春片段的选项。",
+  "从这些图里找出两个更可能围绕音乐活动展开的选项。",
+  "根据人物造型和整体氛围，选出两个更像音乐题材作品的选项。",
+  "选出两个更容易让你想到现场表演、合奏练习或乐队关系的选项。",
+  "只看图，不借助名字，选出两个音乐存在感更强的选项。",
+  "从 8 张图里选出两个更像会出现舞台、排练或演奏段落的选项。",
+];
+
+function choicePromptFor(id: string, index: number) {
+  const prompts = id.startsWith("img-normal") ? normalChoicePrompts : musicChoicePrompts;
+  return `${prompts[index % prompts.length]}（第 ${index + 1} 组）`;
+}
+
 function makeChoiceQuestions(): Question[] {
   const safeChoices = legacyImageChoices.filter((legacy) => !legacy.id.startsWith("img-character-"));
   const supplementalChoices = safeChoices.slice(0, 40).map((legacy, index) => ({
     ...legacy,
     id: `${legacy.id}-supplement-${index + 1}`,
-    prompt: legacy.id.startsWith("img-normal")
-      ? `不依赖文字提示，只看图中人物和作品气质，选出两个更接近现实日常世界观的选项。（补充组 ${index + 1}）`
-      : `不依赖文字提示，只看图中人物和作品气质，选出两个和音乐、演奏或乐队活动关系更深的选项。（补充组 ${index + 1}）`,
     choices: [...legacy.choices.slice(index % legacy.choices.length), ...legacy.choices.slice(0, index % legacy.choices.length)],
   }));
 
@@ -2407,7 +2435,7 @@ function makeChoiceQuestions(): Question[] {
     return {
       id: `choice-${legacy.id}`,
       type: "choice",
-      prompt: legacy.prompt,
+      prompt: choicePromptFor(legacy.id, index),
       difficulty: index % 5 === 0 ? "easy" : index % 3 === 0 ? "hard" : "normal",
       tags: ["new-choice", "legacy-bound-media"],
       enabled: true,

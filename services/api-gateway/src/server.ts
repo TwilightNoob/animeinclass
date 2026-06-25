@@ -27,7 +27,7 @@ const PORT = Number(process.env.PORT ?? 3000);
 const JWT_SECRET = process.env.JWT_SECRET ?? "anime-master-local-secret";
 const ADMIN_USER = process.env.ADMIN_USER ?? "admin";
 const ADMIN_PASSWORD_HASH = process.env.ADMIN_PASSWORD_HASH ?? hashSync("anime-admin", 12);
-const QUESTION_COUNTS: Record<QuestionType, number> = { fill: 2, choice: 2, pixel: 3 };
+const QUESTION_COUNTS: Record<QuestionType, number> = { fill: 3, choice: 6, pixel: 3 };
 
 type Store = {
   subjects: Subject[];

@@ -6,6 +6,8 @@ const prisma = new PrismaClient();
 
 async function main() {
   const seed = createSeedData();
+  const subjectIds = new Set(seed.subjects.map((subject) => subject.id));
+  const characterIds = new Set(seed.characters.map((character) => character.id));
 
   for (const subject of seed.subjects) {
     await prisma.subject.upsert({
@@ -63,10 +65,30 @@ async function main() {
     await prisma.questionAnswer.deleteMany({ where: { questionId: question.id } });
     await prisma.questionChoice.deleteMany({ where: { questionId: question.id } });
     for (const answer of question.answers) {
-      await prisma.questionAnswer.create({ data: { ...answer, questionId: question.id } });
+      await prisma.questionAnswer.create({
+        data: {
+          id: answer.id,
+          questionId: question.id,
+          text: answer.text,
+          aliases: answer.aliases,
+          answerGroup: answer.answerGroup,
+          subjectId: answer.subjectId && subjectIds.has(answer.subjectId) ? answer.subjectId : undefined,
+          characterId: answer.characterId && characterIds.has(answer.characterId) ? answer.characterId : undefined,
+        },
+      });
     }
     for (const choice of question.choices) {
-      await prisma.questionChoice.create({ data: { ...choice, questionId: question.id } });
+      await prisma.questionChoice.create({
+        data: {
+          id: choice.id,
+          questionId: question.id,
+          imageUrl: choice.imageUrl,
+          imageKind: choice.imageKind,
+          subjectId: choice.subjectId && subjectIds.has(choice.subjectId) ? choice.subjectId : undefined,
+          characterId: choice.characterId && characterIds.has(choice.characterId) ? choice.characterId : undefined,
+          isCorrect: choice.isCorrect,
+        },
+      });
     }
   }
 
