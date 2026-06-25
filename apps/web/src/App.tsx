@@ -441,7 +441,12 @@ function AnswerReviewPanel({
           </div>
         </>
       )}
-      {question.type === "choice" && <p className="muted">绿色边框是正确选项；红色边框是本次误选项。选对的每一项都会计分。</p>}
+      {question.type === "choice" && (
+        <>
+          <p className="muted">绿色边框是正确选项；红色边框是本次误选项。选对的每一项都会计分。</p>
+          <AnswerChips title="正确答案" items={result.correctChoiceLabels ?? []} empty="暂无可展示答案。" />
+        </>
+      )}
       {question.type === "pixel" && <AnswerChips title="正确答案" items={result.correctAnswers ?? []} empty="暂无可展示答案。" />}
       <button className="primary-btn" type="button" onClick={onNext}>
         {isLast ? "查看成绩" : "下一题"}

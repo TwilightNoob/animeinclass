@@ -107,6 +107,10 @@ function correctAnswersFor(question: Question) {
   return question.answers.map((answer) => answer.text);
 }
 
+function correctChoiceLabelsFor(question: Question) {
+  return question.choices.filter((choice) => choice.isCorrect).map((choice) => choice.label ?? choice.id);
+}
+
 function suggestionAnswer(id: string, text: string): QuestionAnswer {
   const trimmed = text.trim();
   return {
@@ -204,6 +208,7 @@ app.post<{ Body: { answer?: string; selectedChoiceIds?: string[] }; Params: { se
         finishedQuestion: true,
         correctAnswers: correctAnswersFor(question),
         correctChoiceIds: question.type === "choice" ? question.choices.filter((choice) => choice.isCorrect).map((choice) => choice.id) : undefined,
+        correctChoiceLabels: question.type === "choice" ? correctChoiceLabelsFor(question) : undefined,
         revealAll: question.type === "pixel",
       };
     }
@@ -246,6 +251,7 @@ app.post<{ Body: { answer?: string; selectedChoiceIds?: string[] }; Params: { se
       correctAnswers: finishedQuestion ? correctAnswersFor(question) : undefined,
       matchedAnswers: question.type === "fill" ? scoredDetails.matchedAnswers : undefined,
       correctChoiceIds: question.type === "choice" && finishedQuestion ? scoredDetails.correctChoiceIds : undefined,
+      correctChoiceLabels: question.type === "choice" && finishedQuestion ? correctChoiceLabelsFor(question) : undefined,
       revealAll: question.type === "pixel" && finishedQuestion,
     };
   },

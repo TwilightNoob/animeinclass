@@ -123,6 +123,7 @@ export type AnswerResult = {
   correctAnswers?: string[];
   matchedAnswers?: string[];
   correctChoiceIds?: string[];
+  correctChoiceLabels?: string[];
   revealAll?: boolean;
 };
 

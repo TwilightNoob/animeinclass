@@ -2392,7 +2392,17 @@ function choice(id: string, imageUrl: string, imageKind: "character" | "screensh
 }
 
 function makeChoiceQuestions(): Question[] {
-  return legacyImageChoices.map((legacy, index) => {
+  const safeChoices = legacyImageChoices.filter((legacy) => !legacy.id.startsWith("img-character-"));
+  const supplementalChoices = safeChoices.slice(0, 40).map((legacy, index) => ({
+    ...legacy,
+    id: `${legacy.id}-supplement-${index + 1}`,
+    prompt: legacy.id.startsWith("img-normal")
+      ? `不依赖文字提示，只看图中人物和作品气质，选出两个更接近现实日常世界观的选项。（补充组 ${index + 1}）`
+      : `不依赖文字提示，只看图中人物和作品气质，选出两个和音乐、演奏或乐队活动关系更深的选项。（补充组 ${index + 1}）`,
+    choices: [...legacy.choices.slice(index % legacy.choices.length), ...legacy.choices.slice(0, index % legacy.choices.length)],
+  }));
+
+  return [...safeChoices, ...supplementalChoices].map((legacy, index) => {
     const correctIds = new Set<string>(legacy.correctChoiceIds);
     return {
       id: `choice-${legacy.id}`,
