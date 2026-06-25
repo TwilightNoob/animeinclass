@@ -2308,6 +2308,198 @@ function answer(id: string, text: string, aliases: readonly string[], group: str
   return { id, text, aliases: [...aliases], answerGroup: group, subjectId, characterId };
 }
 
+const scoreFillPools: Array<{
+  id: string;
+  prompt: string;
+  requiredCount: number;
+  answers: Array<{ id: string; text: string; aliases: string[]; score: number }>;
+}> = [
+  {
+    id: "score-over-82",
+    prompt: "说出 4 部 Bangumi 评分大致高于 8.2 的动画，尽量写你能明确对应到条目的中文名或常见简称。",
+    requiredCount: 4,
+    answers: [
+      { id: "steins-gate", text: "命运石之门", aliases: ["石头门", "Steins;Gate"], score: 8.7 },
+      { id: "mushishi", text: "虫师", aliases: ["Mushishi"], score: 8.5 },
+      { id: "ping-pong", text: "乒乓", aliases: ["Ping Pong The Animation"], score: 8.5 },
+      { id: "fullmetal", text: "钢之炼金术师", aliases: ["钢炼", "Fullmetal Alchemist"], score: 8.4 },
+      { id: "march-lion", text: "三月的狮子", aliases: ["3月的狮子"], score: 8.4 },
+      { id: "shirobako", text: "白箱", aliases: ["SHIROBAKO"], score: 8.3 },
+    ],
+  },
+  {
+    id: "score-80-to-82",
+    prompt: "说出 4 部 Bangumi 评分大致在 8.0 到 8.2 区间的动画。",
+    requiredCount: 4,
+    answers: [
+      { id: "hibike", text: "吹响吧！上低音号", aliases: ["京吹", "吹响吧上低音号", "上低音号"], score: 8.1 },
+      { id: "odd-taxi", text: "奇巧计程车", aliases: ["ODDTAXI", "Odd Taxi"], score: 8.1 },
+      { id: "evangelion", text: "新世纪福音战士", aliases: ["EVA", "Evangelion"], score: 8.1 },
+      { id: "natsume", text: "夏目友人帐", aliases: ["夏目"], score: 8.2 },
+      { id: "bocchi", text: "孤独摇滚！", aliases: ["孤独摇滚", "波奇", "Bocchi the Rock"], score: 8.2 },
+      { id: "madoka", text: "魔法少女小圆", aliases: ["小圆", "魔圆"], score: 8.0 },
+      { id: "code-geass", text: "反叛的鲁路修", aliases: ["鲁路修", "Code Geass"], score: 8.0 },
+    ],
+  },
+  {
+    id: "score-high-normal-world",
+    prompt: "说出 3 部 Bangumi 评分较高、但主舞台基本不是异世界战斗规则的动画。",
+    requiredCount: 3,
+    answers: [
+      { id: "ping-pong", text: "乒乓", aliases: ["Ping Pong The Animation"], score: 8.5 },
+      { id: "shirobako", text: "白箱", aliases: ["SHIROBAKO"], score: 8.3 },
+      { id: "hibike", text: "吹响吧！上低音号", aliases: ["京吹", "上低音号"], score: 8.1 },
+      { id: "odd-taxi", text: "奇巧计程车", aliases: ["ODDTAXI"], score: 8.1 },
+      { id: "march-lion", text: "三月的狮子", aliases: ["3月的狮子"], score: 8.4 },
+      { id: "chihayafuru", text: "花牌情缘", aliases: ["歌牌情缘"], score: 8.0 },
+    ],
+  },
+  {
+    id: "score-high-supernatural",
+    prompt: "说出 5 部 Bangumi 评分不低、同时世界观明显带超自然或科幻异常规则的动画。",
+    requiredCount: 5,
+    answers: [
+      { id: "steins-gate", text: "命运石之门", aliases: ["石头门", "Steins;Gate"], score: 8.7 },
+      { id: "mushishi", text: "虫师", aliases: ["Mushishi"], score: 8.5 },
+      { id: "fullmetal", text: "钢之炼金术师", aliases: ["钢炼"], score: 8.4 },
+      { id: "evangelion", text: "新世纪福音战士", aliases: ["EVA"], score: 8.1 },
+      { id: "madoka", text: "魔法少女小圆", aliases: ["小圆", "魔圆"], score: 8.0 },
+      { id: "code-geass", text: "反叛的鲁路修", aliases: ["鲁路修"], score: 8.0 },
+      { id: "kara-no-kyoukai", text: "空之境界", aliases: ["空境"], score: 7.9 },
+    ],
+  },
+  {
+    id: "score-over-75-battle",
+    prompt: "说出 4 部 Bangumi 评分大致高于 7.5、并且战斗或冲突规则很核心的动画。",
+    requiredCount: 4,
+    answers: [
+      { id: "fullmetal", text: "钢之炼金术师", aliases: ["钢炼"], score: 8.4 },
+      { id: "fate-zero", text: "Fate/Zero", aliases: ["命运零点"], score: 8.0 },
+      { id: "kara-no-kyoukai", text: "空之境界", aliases: ["空境"], score: 7.9 },
+      { id: "railgun", text: "某科学的超电磁炮", aliases: ["超炮", "Railgun"], score: 7.7 },
+      { id: "one-piece", text: "海贼王", aliases: ["航海王", "One Piece"], score: 7.6 },
+      { id: "made-abyss", text: "来自深渊", aliases: ["Made in Abyss"], score: 7.6 },
+    ],
+  },
+  {
+    id: "score-around-76-78",
+    prompt: "说出 5 部 Bangumi 评分大致落在 7.6 到 7.8 左右的动画。",
+    requiredCount: 5,
+    answers: [
+      { id: "k-on", text: "轻音少女", aliases: ["K-ON", "轻音"], score: 7.8 },
+      { id: "haruhi", text: "凉宫春日的忧郁", aliases: ["凉宫春日", "Haruhi"], score: 7.8 },
+      { id: "lain", text: "玲音", aliases: ["Serial Experiments Lain"], score: 7.8 },
+      { id: "land-lustrous", text: "宝石之国", aliases: ["Land of the Lustrous"], score: 7.8 },
+      { id: "barakamon", text: "元气囝仔", aliases: ["Barakamon"], score: 7.7 },
+      { id: "kaiba", text: "海马", aliases: ["Kaiba"], score: 7.7 },
+      { id: "railgun", text: "某科学的超电磁炮", aliases: ["超炮"], score: 7.7 },
+      { id: "beck", text: "BECK", aliases: ["摇滚新乐团"], score: 7.6 },
+    ],
+  },
+  {
+    id: "score-music-75",
+    prompt: "说出 3 部 Bangumi 评分大致在 7.5 以上、音乐或演出活动占比很高的动画。",
+    requiredCount: 3,
+    answers: [
+      { id: "hibike", text: "吹响吧！上低音号", aliases: ["京吹", "上低音号"], score: 8.1 },
+      { id: "bocchi", text: "孤独摇滚！", aliases: ["孤独摇滚", "波奇"], score: 8.2 },
+      { id: "k-on", text: "轻音少女", aliases: ["K-ON", "轻音"], score: 7.8 },
+      { id: "nana", text: "NANA", aliases: ["娜娜"], score: 8.0 },
+      { id: "beck", text: "BECK", aliases: ["摇滚新乐团"], score: 7.6 },
+      { id: "nodame", text: "交响情人梦", aliases: ["Nodame Cantabile"], score: 7.9 },
+    ],
+  },
+  {
+    id: "score-below-70-known",
+    prompt: "说出 4 部知名度不低、但 Bangumi 评分大致低于 7.0 的动画或漫画改动画条目。",
+    requiredCount: 4,
+    answers: [
+      { id: "demon-slayer", text: "鬼灭之刃", aliases: ["鬼灭", "Kimetsu no Yaiba"], score: 6.9 },
+      { id: "shugo-chara", text: "守护甜心", aliases: ["守甜"], score: 6.8 },
+      { id: "baka-test", text: "笨蛋测验召唤兽", aliases: ["笨测"], score: 6.7 },
+      { id: "gokusen", text: "极道鲜师", aliases: ["Gokusen"], score: 6.6 },
+      { id: "liar-game", text: "欺诈游戏", aliases: ["诈骗游戏", "Liar Game"], score: 6.1 },
+      { id: "kampfer", text: "肯普法", aliases: ["Kampfer"], score: 5.5 },
+    ],
+  },
+  {
+    id: "score-high-mystery-weird",
+    prompt: "说出 3 部 Bangumi 评分不低、气质偏悬疑、怪谈、梦境或意识流的动画。",
+    requiredCount: 3,
+    answers: [
+      { id: "odd-taxi", text: "奇巧计程车", aliases: ["ODDTAXI"], score: 8.1 },
+      { id: "mononoke", text: "物怪", aliases: ["Mononoke"], score: 8.0 },
+      { id: "lain", text: "玲音", aliases: ["Serial Experiments Lain"], score: 7.8 },
+      { id: "kaiba", text: "海马", aliases: ["Kaiba"], score: 7.7 },
+      { id: "xxxholic", text: "xxxHOLiC", aliases: ["四月一日灵异事件簿"], score: 7.6 },
+      { id: "sonny-boy", text: "Sonny Boy", aliases: ["漂流少年"], score: 7.3 },
+    ],
+  },
+  {
+    id: "score-sports-real",
+    prompt: "说出 3 部 Bangumi 评分较高、但胜负核心接近现实运动或竞技的动画。",
+    requiredCount: 3,
+    answers: [
+      { id: "ping-pong", text: "乒乓", aliases: ["Ping Pong The Animation"], score: 8.5 },
+      { id: "chihayafuru", text: "花牌情缘", aliases: ["歌牌情缘"], score: 8.0 },
+      { id: "march-lion", text: "三月的狮子", aliases: ["3月的狮子"], score: 8.4 },
+    ],
+  },
+  {
+    id: "score-high-fantasy-quiet",
+    prompt: "说出 4 部 Bangumi 评分不低、但不是传统热血打斗节奏的幻想或超自然动画。",
+    requiredCount: 4,
+    answers: [
+      { id: "mushishi", text: "虫师", aliases: ["Mushishi"], score: 8.5 },
+      { id: "natsume", text: "夏目友人帐", aliases: ["夏目"], score: 8.2 },
+      { id: "spice-wolf", text: "狼与香辛料", aliases: ["狼辛"], score: 7.6 },
+      { id: "xxxholic", text: "xxxHOLiC", aliases: ["四月一日灵异事件簿"], score: 7.6 },
+      { id: "land-lustrous", text: "宝石之国", aliases: ["宝石国"], score: 7.8 },
+      { id: "made-abyss", text: "来自深渊", aliases: ["Made in Abyss"], score: 7.6 },
+    ],
+  },
+  {
+    id: "score-over-78-short",
+    prompt: "随手写出 5 部你认为 Bangumi 评分超过 7.8 的动画，答案库按本地种子评分判定。",
+    requiredCount: 5,
+    answers: [
+      { id: "steins-gate", text: "命运石之门", aliases: ["石头门"], score: 8.7 },
+      { id: "mushishi", text: "虫师", aliases: ["Mushishi"], score: 8.5 },
+      { id: "ping-pong", text: "乒乓", aliases: ["Ping Pong The Animation"], score: 8.5 },
+      { id: "fullmetal", text: "钢之炼金术师", aliases: ["钢炼"], score: 8.4 },
+      { id: "shirobako", text: "白箱", aliases: ["SHIROBAKO"], score: 8.3 },
+      { id: "bocchi", text: "孤独摇滚！", aliases: ["孤独摇滚", "波奇"], score: 8.2 },
+      { id: "hibike", text: "吹响吧！上低音号", aliases: ["京吹", "上低音号"], score: 8.1 },
+    ],
+  },
+  {
+    id: "score-above-70-entry",
+    prompt: "说出 4 部 Bangumi 评分大致高于 7.0、但不一定是大众排行榜最前排的动画。",
+    requiredCount: 4,
+    answers: [
+      { id: "sonny-boy", text: "Sonny Boy", aliases: ["漂流少年"], score: 7.3 },
+      { id: "inuyasha", text: "犬夜叉", aliases: ["Inuyasha"], score: 7.2 },
+      { id: "bleach", text: "死神", aliases: ["BLEACH"], score: 7.2 },
+      { id: "jjk", text: "咒术回战", aliases: ["咒回"], score: 7.0 },
+      { id: "working", text: "迷糊餐厅", aliases: ["WORKING!!"], score: 7.0 },
+      { id: "sailor-moon", text: "美少女战士", aliases: ["水手月亮"], score: 7.0 },
+    ],
+  },
+  {
+    id: "score-mixed-threshold",
+    prompt: "说出 3 部本地题库里 Bangumi 评分大致高于 7.5、且视觉风格很容易被记住的动画。",
+    requiredCount: 3,
+    answers: [
+      { id: "mononoke", text: "物怪", aliases: ["Mononoke"], score: 8.0 },
+      { id: "ping-pong", text: "乒乓", aliases: ["Ping Pong The Animation"], score: 8.5 },
+      { id: "land-lustrous", text: "宝石之国", aliases: ["宝石国"], score: 7.8 },
+      { id: "lain", text: "玲音", aliases: ["Serial Experiments Lain"], score: 7.8 },
+      { id: "kaiba", text: "海马", aliases: ["Kaiba"], score: 7.7 },
+      { id: "madoka", text: "魔法少女小圆", aliases: ["小圆", "魔圆"], score: 8.0 },
+    ],
+  },
+];
+
 function makeSubjects(): Subject[] {
   return subjectsBase
     .map((subject, index) => ({
@@ -2361,9 +2553,10 @@ function makeImages(subjects: Subject[], characters: Character[]): ImageAsset[] 
 }
 
 function makeFillQuestions(): Question[] {
-  return concreteFillTopics.map((topic, index) => {
+  const concreteQuestions: Question[] = concreteFillTopics.map((topic, index) => {
     const answerOffset = index % topic.answers.length;
     const rotatedAnswers = [...topic.answers.slice(answerOffset), ...topic.answers.slice(0, answerOffset)];
+    const requiredCount = 3 + (index % 3);
 
     return {
       id: "fill-" + String(index + 1).padStart(3, "0") + "-" + topic.tag,
@@ -2373,7 +2566,7 @@ function makeFillQuestions(): Question[] {
       tags: ["question-bank-design", "concrete-memory", topic.tag],
       enabled: true,
       points: 1,
-      requiredCount: 3,
+      requiredCount,
       source: "question-bank-design",
       answers: rotatedAnswers.map(([text, aliases, answerGroup], answerIndex) =>
         answer("ans-" + topic.tag + "-" + answerIndex, text, aliases, answerGroup, answerGroup),
@@ -2381,6 +2574,24 @@ function makeFillQuestions(): Question[] {
       choices: [],
     };
   });
+
+  const scoreQuestions: Question[] = scoreFillPools.map((topic, index) => ({
+    id: `fill-score-${String(index + 1).padStart(2, "0")}-${topic.id}`,
+    type: "fill",
+    prompt: topic.prompt,
+    difficulty: index % 5 === 0 ? "easy" : index % 4 === 0 ? "hard" : "normal",
+    tags: ["question-bank-design", "bangumi-score", topic.id],
+    enabled: true,
+    points: 1,
+    requiredCount: topic.requiredCount,
+    source: "bangumi-score-direction",
+    answers: topic.answers.map((item, answerIndex) =>
+      answer(`ans-score-${topic.id}-${answerIndex}`, item.text, item.aliases, item.id, item.id),
+    ),
+    choices: [],
+  }));
+
+  return [...scoreQuestions, ...concreteQuestions];
 }
 
 function imageKindFromUrl(url: string) {
@@ -2513,20 +2724,99 @@ function rotateItems<T>(items: T[], offset: number) {
   return [...items.slice(normalized), ...items.slice(0, normalized)];
 }
 
+const cleanChoicePrompts: Record<string, string[]> = {
+  water: [
+    "只看画面气息，选出更容易联想到海边、水面、港口或潮湿空气的图片。",
+    "从这些图片里选出水域、海风或潜水活动感更强的选项。",
+    "不看图注，只凭视觉印象选出更有蓝色水面、海岸或水边生活感的选项。",
+  ],
+  journey: [
+    "选出更像在旅途、远行、漂泊或不断移动中的图片。",
+    "找出更有边走边看世界、离开日常据点气息的选项。",
+    "只看画面气质，选出更容易让人想到远方、车站、荒野或路上的选项。",
+  ],
+  supernatural: [
+    "选出更像存在怪异、术式、诅咒、魔法或超常力量的图片。",
+    "找出更不像普通现实，而像有异能、魔法或怪物规则的选项。",
+    "根据造型和画面氛围，选出更接近奇幻、怪异或超自然事件中心的选项。",
+  ],
+  "mecha-sf": [
+    "选出更容易让人想到机体、近未来都市、实验设施或科幻感的图片。",
+    "找出更有机械、太空、未来战争或技术失控气息的选项。",
+    "只凭画面质感，选出更像科幻设定而不是普通日常的选项。",
+  ],
+  performance: [
+    "选出更容易让人想到舞台、演出、排练或身体表演张力的图片。",
+    "找出更像围绕表演、镜头、舞台或观众视线展开的选项。",
+    "只看人物姿态和画面张力，选出更有登台、演出或展示感的选项。",
+  ],
+  work: [
+    "选出更像和工作现场、制作流程、服务业或职业压力有关的图片。",
+    "找出更有工位、后台、店铺或成年人工作气息的选项。",
+    "只看画面氛围，选出更像角色正在被工作、委托或现场事务推着走的选项。",
+  ],
+  surreal: [
+    "选出画面气质更古怪、更像梦境、幻觉或现实边界被扭曲的图片。",
+    "找出更不稳定、更有实验感或意识流味道的选项。",
+    "只看色彩和构图气质，选出更像现实规则随时会变形的选项。",
+  ],
+  traditional: [
+    "选出更容易让人想到旧街、神怪传闻、传统空间或古风生活气息的图片。",
+    "找出更有民俗、老房子、手艺或非现代都市感的选项。",
+    "只看画面气质，选出更接近传统场所、乡土记忆或古典怪谈的选项。",
+  ],
+  "school-club": [
+    "选出更像围绕学校、社团、放学后关系或同伴活动展开的图片。",
+    "找出更有教室、部室、练习或青春群像气息的选项。",
+    "只看人物年龄感和场景气质，选出更像校园或社团故事的选项。",
+  ],
+  battle: [
+    "选出更像会出现正面对抗、战斗队伍或高风险冲突的图片。",
+    "找出更有战斗、追逐、敌我阵营或危险任务气息的选项。",
+    "只凭人物造型和画面张力，选出更不像平稳日常、而像冲突现场的选项。",
+  ],
+};
+
+const scoreChoiceDirections = [
+  { id: "over-82", prompt: "从 8 张图里选出本地题库中 Bangumi 评分大致高于 8.2 的作品。", correctIds: ["img-mushishi", "img-ping-pong", "img-fullmetal", "img-shirobako", "img-march-lion"], requiredCount: 5 },
+  { id: "over-80", prompt: "从 8 张图里选出本地题库中 Bangumi 评分大致高于 8.0 的作品。", correctIds: ["img-hibike", "img-odd-taxi", "img-evangelion", "img-bocchi"], requiredCount: 4 },
+  { id: "over-78-real", prompt: "选出评分较高、且主要舞台更接近现实或现实职业活动的作品。", correctIds: ["img-ping-pong", "img-shirobako", "img-hibike"], requiredCount: 3 },
+  { id: "over-78-weird", prompt: "选出评分较高、同时视觉或世界观气质明显偏怪异的作品。", correctIds: ["img-mushishi", "img-mononoke", "img-lain", "img-kaiba"], requiredCount: 4 },
+  { id: "over-75-battle", prompt: "选出评分大致高于 7.5、并且冲突或战斗规则很核心的作品。", correctIds: ["img-fullmetal", "img-railgun", "img-code-geass", "img-made-abyss"], requiredCount: 4 },
+  { id: "over-75-sf", prompt: "选出评分大致高于 7.5、并且科幻或技术失控感更强的作品。", correctIds: ["img-evangelion", "img-lain", "img-kaiba"], requiredCount: 3 },
+  { id: "over-75-performance", prompt: "选出评分大致高于 7.5、并且和演奏、舞台或表演活动关系更近的作品。", correctIds: ["img-hibike", "img-bocchi", "img-k-on", "img-beck"], requiredCount: 4 },
+  { id: "over-75-travel", prompt: "选出评分不低、画面意象更接近远行、旅途或漂泊的作品。", correctIds: ["img-mushishi", "img-kino", "img-aria"], requiredCount: 3 },
+  { id: "over-76-quiet", prompt: "选出评分不低、节奏相对克制或留白感更强的作品。", correctIds: ["img-mushishi", "img-march-lion", "img-natsume", "img-yuru-camp"], requiredCount: 4 },
+  { id: "over-76-stylized", prompt: "选出评分大致高于 7.6、并且视觉风格非常容易被记住的作品。", correctIds: ["img-ping-pong", "img-mononoke", "img-land-lustrous", "img-lain", "img-kaiba"], requiredCount: 5 },
+  { id: "around-70", prompt: "选出本地题库里评分大致在 7.0 到 7.4 附近的作品。", correctIds: ["img-naruto", "img-sonny-boy", "img-demon-slayer"], requiredCount: 3 },
+  { id: "below-75", prompt: "选出本地题库里评分大致不高于 7.5、但辨识度仍然很高的作品。", correctIds: ["img-demon-slayer", "img-naruto", "img-sonny-boy"], requiredCount: 3 },
+  { id: "score-water", prompt: "选出评分不低、同时水域或海边意象更强的作品。", correctIds: ["img-aria", "img-nagi-asu", "img-amanchu"], requiredCount: 3 },
+  { id: "score-cult", prompt: "选出评分不低、同时更偏小众审美或作者性气质的作品。", correctIds: ["img-texhnolyze", "img-lain", "img-kaiba", "img-tatami"], requiredCount: 4 },
+];
+
+function promptForChoice(motif: ChoiceMotif, index: number, requiredCount: number) {
+  const prompts = cleanChoicePrompts[motif.tag] ?? motif.prompts;
+  const base = prompts[Math.floor(index / choiceMotifs.length) % prompts.length];
+  const focusNotes = ["人物造型", "背景空间", "色彩氛围", "动作姿态"];
+  const focus = focusNotes[Math.floor(index / (choiceMotifs.length * prompts.length)) % focusNotes.length];
+  return `${base} 请选择 ${requiredCount} 个。线索侧重：${focus}。`;
+}
+
 function makeChoiceQuestions(): Question[] {
   const imagePool = uniqueChoiceImages();
-  return Array.from({ length: 120 }, (_, index) => {
+  const motifQuestions: Question[] = Array.from({ length: 120 }, (_, index) => {
     const motif = choiceMotifs[index % choiceMotifs.length];
-    const prompt = `${motif.prompts[Math.floor(index / choiceMotifs.length) % motif.prompts.length]}（第 ${index + 1} 组）`;
+    const requiredCount = 3 + (index % 3);
+    const prompt = promptForChoice(motif, index, requiredCount);
     const correctItems = rotateItems(
       motif.correctIds.map((id) => imagePool.find((item) => item.id === id)).filter((item): item is ChoiceImageSeed => Boolean(item)),
       Math.floor(index / choiceMotifs.length),
-    ).slice(0, 2);
+    ).slice(0, requiredCount);
     const correctIds = new Set(correctItems.map((item) => item.id));
     const distractors = rotateItems(
       imagePool.filter((item) => !correctIds.has(item.id) && !motif.correctIds.includes(item.id)),
       index * 3,
-    ).slice(0, 6);
+    ).slice(0, 8 - correctItems.length);
     const options = rotateItems([...correctItems, ...distractors], index);
     return {
       id: `choice-motif-${String(index + 1).padStart(3, "0")}-${motif.tag}`,
@@ -2535,8 +2825,8 @@ function makeChoiceQuestions(): Question[] {
       difficulty: index % 5 === 0 ? "easy" : index % 3 === 0 ? "hard" : "normal",
       tags: ["new-choice", "visual-motif", motif.tag],
       enabled: true,
-      points: 4,
-      requiredCount: 2,
+      points: requiredCount * 2,
+      requiredCount,
       source: "visual-motif-bank",
       answers: [],
       choices: options.map((item) =>
@@ -2544,10 +2834,40 @@ function makeChoiceQuestions(): Question[] {
       ),
     };
   });
+
+  const scoreQuestions: Question[] = scoreChoiceDirections.map((direction, index) => {
+    const correctItems = direction.correctIds
+      .map((id) => imagePool.find((item) => item.id === id))
+      .filter((item): item is ChoiceImageSeed => Boolean(item))
+      .slice(0, direction.requiredCount);
+    const correctIds = new Set(correctItems.map((item) => item.id));
+    const distractors = rotateItems(
+      imagePool.filter((item) => !correctIds.has(item.id) && !direction.correctIds.includes(item.id)),
+      index * 11,
+    ).slice(0, 8 - correctItems.length);
+    const options = rotateItems([...correctItems, ...distractors], index + 2);
+    return {
+      id: `choice-score-${String(index + 1).padStart(2, "0")}-${direction.id}`,
+      type: "choice",
+      prompt: `${direction.prompt} 请选择 ${correctItems.length} 个。`,
+      difficulty: index % 4 === 0 ? "easy" : index % 3 === 0 ? "hard" : "normal",
+      tags: ["new-choice", "bangumi-score", direction.id],
+      enabled: true,
+      points: correctItems.length * 2,
+      requiredCount: correctItems.length,
+      source: "bangumi-score-direction",
+      answers: [],
+      choices: options.map((item) =>
+        choice(`choice-score-${String(index + 1).padStart(2, "0")}-${item.id}`, item.image, imageKindFromUrl(item.image), correctIds.has(item.id), item.label),
+      ),
+    };
+  });
+
+  return [...scoreQuestions, ...motifQuestions];
 }
 
 function makePixelQuestions(): Question[] {
-  return legacyPixelReveals.map((legacy, index) => ({
+  const baseQuestions: Question[] = legacyPixelReveals.map((legacy, index) => ({
     id: `pixel-${index + 1}-${legacy.id}`,
     type: "pixel",
     prompt: legacy.prompt,
@@ -2562,6 +2882,31 @@ function makePixelQuestions(): Question[] {
     choices: [],
     imageUrl: legacy.image,
   }));
+
+  const extraPrompts = [
+    "色块追加挑战：只看逐步露出的构图和配色，猜这部动画。",
+    "色块追加挑战：根据被遮挡后的角色轮廓或画面重心，猜这部动画。",
+    "色块追加挑战：不依赖文字信息，只凭画面记忆猜作品。",
+    "色块追加挑战：从随机露出的局部里判断作品气质。",
+    "色块追加挑战：根据颜色、线条和画面密度猜这部动画。",
+  ];
+  const extraQuestions: Question[] = legacyPixelReveals.slice(0, 45).map((legacy, index) => ({
+    id: `pixel-extra-${index + 1}-${legacy.id}`,
+    type: "pixel",
+    prompt: `${extraPrompts[index % extraPrompts.length]} ${String(index + 1).padStart(2, "0")}`,
+    difficulty: index % 6 === 0 ? "hard" : index % 4 === 0 ? "easy" : "normal",
+    tags: ["new-pixel", "expanded-pixel-bank"],
+    enabled: true,
+    points: 4,
+    requiredCount: 1,
+    maxAttempts: 4,
+    source: "expanded-bangumi-media",
+    answers: [answer(`pixel-extra-answer-${index}`, legacy.answer, legacy.aliases, legacy.answer)],
+    choices: [],
+    imageUrl: legacy.image,
+  }));
+
+  return [...baseQuestions, ...extraQuestions];
 }
 
 function uniqueQuestions(questions: Question[]) {
@@ -2582,6 +2927,7 @@ export function createSeedData(): SeedData {
     ...makeFillQuestions(),
     ...makeChoiceQuestions(),
     ...makePixelQuestions(),
-  ].filter((question) => !containsBannedContent(question));
-  return { subjects, characters, images, questions };
+  ];
+  const uniqueEnabledQuestions = uniqueQuestions(questions).filter((question) => !containsBannedContent(question));
+  return { subjects, characters, images, questions: uniqueEnabledQuestions };
 }

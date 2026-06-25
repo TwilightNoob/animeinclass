@@ -9,6 +9,10 @@ async function main() {
   const subjectIds = new Set(seed.subjects.map((subject) => subject.id));
   const characterIds = new Set(seed.characters.map((character) => character.id));
 
+  await prisma.questionAnswer.deleteMany();
+  await prisma.questionChoice.deleteMany();
+  await prisma.question.deleteMany();
+
   for (const subject of seed.subjects) {
     await prisma.subject.upsert({
       where: { id: subject.id },
