@@ -1,8 +1,8 @@
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
   Award,
-  BarChart3,
   CheckCircle2,
+  Crosshair,
   Home,
   KeyRound,
   LayoutDashboard,
@@ -15,6 +15,10 @@ import {
   Trophy,
 } from "lucide-react";
 import { pixelRevealCount, type AnswerResult, type LeaderboardEntry, type PublicQuestion, type Question, type SuggestedAnswer } from "@anime-master/shared";
+import homeBg1 from "./assets/home/bg-frame-1.png";
+import homeBg2 from "./assets/home/bg-frame-2.png";
+import homeBg3 from "./assets/home/bg-frame-3.png";
+import homeBg4 from "./assets/home/bg-frame-4.png";
 
 type Page = "home" | "quiz" | "result" | "leaderboard" | "admin";
 type Stats = { questions: { fill: number; choice: number; pixel: number }; subjects: number; characters: number };
@@ -22,6 +26,7 @@ type QuizStartResponse = { sessionId: string; playerKey: string; questions: Publ
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:3000";
 const PLAYER_KEY = "anime-master.playerKey.v1";
+const HOME_BACKGROUND_IMAGES = [homeBg1, homeBg2, homeBg3, homeBg4] as const;
 
 function getPlayerKey() {
   const current = localStorage.getItem(PLAYER_KEY);
@@ -145,37 +150,44 @@ function HomePage({
 }) {
   const total = stats ? stats.questions.fill + stats.questions.choice + stats.questions.pixel : 0;
   return (
-    <section className="home-grid">
+    <section className="home-grid home-command">
+      <HomeBackground />
       <div className="hero-panel">
-        <p className="eyebrow">随机题库 · 后端判分 · 近期去重</p>
-        <h1>直接开始一轮动漫知识挑战</h1>
-        <p className="lead">题目来自统一题库，包含知识型填空、多图多选和色块猜图。每次测试都会重新抽题。</p>
+        <div className="hero-kicker">
+          <span>AM-QZ / QUIZ OPS</span>
+          <i />
+          <span>答题 · 判分 · 排行榜</span>
+        </div>
+        <p className="eyebrow">TACTICAL QUIZ TERMINAL</p>
+        <h1>动漫知识作战终端</h1>
+        <p className="lead">进入一轮随机测试，完成填空、多图多选与色块猜图。提交昵称后，成绩会进入排行榜。</p>
+        <div className="hero-signal" aria-label="题库状态">
+          <span>SUBJECTS {stats?.subjects ?? "--"}</span>
+          <span>CHARACTERS {stats?.characters ?? "--"}</span>
+          <span>QUESTIONS {stats ? total : "--"}</span>
+        </div>
         <div className="hero-actions">
           <button className="primary-btn" onClick={onStart} disabled={loading}>
             {loading ? <Loader2 className="spin" size={18} /> : <ListChecks size={18} />}
-            开始随机测试
+            启动作战测试
           </button>
           <button className="ghost-btn" onClick={onLeaderboard}>
             <Trophy size={18} />
-            查看排行榜
+            查看战绩榜
           </button>
+        </div>
+        <div className="hero-coordinate" aria-hidden="true">
+          <span>[X] 03.14</span>
+          <span>[Y] 22.06</span>
+          <span>SYNC OK</span>
         </div>
       </div>
 
       <aside className="side-stack">
-        <div className="stat-panel">
-          <BarChart3 size={22} />
-          <strong>{stats ? `${total} 道启用题` : "读取题库中"}</strong>
-          <div className="stat-row">
-            <span>填空 {stats?.questions.fill ?? "-"}</span>
-            <span>选择 {stats?.questions.choice ?? "-"}</span>
-            <span>色块 {stats?.questions.pixel ?? "-"}</span>
-          </div>
-        </div>
         <div className="rank-preview">
           <div className="section-title">
-            <Trophy size={20} />
-            <h2>高手榜</h2>
+            <Crosshair size={20} />
+            <h2>作战记录</h2>
           </div>
           {leaderboard.slice(0, 3).map((entry, index) => (
             <div className="mini-rank" key={entry.id}>
@@ -188,6 +200,46 @@ function HomePage({
         </div>
       </aside>
     </section>
+  );
+}
+
+function HomeBackground() {
+  const rootRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const frameInterval = 1000 / 24;
+    const startedAt = performance.now();
+    let lastFrameAt = 0;
+    let raf = 0;
+
+    const render = (now: number) => {
+      if (now - lastFrameAt >= frameInterval) {
+        const seconds = (now - startedAt) / 1000;
+        const activeFrame = Math.floor(seconds * 0.8) % HOME_BACKGROUND_IMAGES.length;
+        root.dataset.frame = String(activeFrame);
+        root.style.setProperty("--bg-x", `${Math.sin(seconds * 0.42) * 16}px`);
+        root.style.setProperty("--bg-y", `${Math.cos(seconds * 0.31) * 8}px`);
+        root.style.setProperty("--bg-scale", String(1.035 + Math.sin(seconds * 0.22) * 0.012));
+        root.style.setProperty("--scan-x", `${(seconds * 14) % 120}%`);
+        lastFrameAt = now;
+      }
+      raf = requestAnimationFrame(render);
+    };
+
+    raf = requestAnimationFrame(render);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  return (
+    <div className="home-bg-carousel" ref={rootRef} data-frame="0" aria-hidden="true">
+      {HOME_BACKGROUND_IMAGES.map((image, index) => (
+        <span key={image} className={`home-bg-frame frame-${index}`} style={{ backgroundImage: `url(${image})` }} />
+      ))}
+      <i className="home-bg-scan" />
+    </div>
   );
 }
 
