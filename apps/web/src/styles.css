@@ -128,28 +128,20 @@ img {
 .home-bg-frame {
   position: absolute;
   inset: -3%;
-  opacity: 0;
-  background-position: right center;
-  background-size: cover;
-  filter: saturate(0.72) contrast(0.94);
-  transform: scale(var(--bg-scale)) translate3d(var(--bg-x), var(--bg-y), 0);
-  transition: opacity 180ms linear;
-  will-change: opacity, transform, filter;
-}
-
-.home-bg-carousel[data-frame="0"] .frame-0,
-.home-bg-carousel[data-frame="1"] .frame-1,
-.home-bg-carousel[data-frame="2"] .frame-2,
-.home-bg-carousel[data-frame="3"] .frame-3 {
   opacity: 1;
+  background-position: left center;
+  background-size: cover;
+  filter: saturate(0.88) contrast(0.95) brightness(1.02);
+  transform: scale(var(--bg-scale)) translate3d(var(--bg-x), var(--bg-y), 0);
+  will-change: transform, filter;
 }
 
 .home-bg-scan {
   position: absolute;
   inset: -20% auto -20% var(--scan-x);
-  width: 18%;
-  opacity: 0.24;
-  background: linear-gradient(90deg, transparent, rgba(212, 138, 90, 0.18), rgba(255, 254, 248, 0.34), transparent);
+  width: 15%;
+  opacity: 0.12;
+  background: linear-gradient(90deg, transparent, rgba(212, 138, 90, 0.12), rgba(255, 254, 248, 0.24), transparent);
   transform: skewX(-18deg);
   will-change: left;
 }
@@ -814,7 +806,7 @@ h1 {
 .home-command {
   display: grid;
   grid-template-columns: minmax(260px, 0.9fr) minmax(360px, 1.15fr) minmax(300px, 0.78fr);
-  grid-template-rows: minmax(450px, 1fr) auto;
+  grid-template-rows: minmax(580px, 1fr);
   gap: 18px;
   min-height: min(760px, calc(100vh - 116px));
   padding: clamp(18px, 2.2vw, 30px);
@@ -830,26 +822,25 @@ h1 {
 
 .home-command .home-bg-frame {
   background-position: left center;
-  filter: saturate(0.68) contrast(0.92) brightness(1.04);
+  filter: saturate(0.86) contrast(0.94) brightness(1.02);
 }
 
 .home-command .home-bg-carousel::after {
   background:
-    linear-gradient(90deg, rgba(17, 38, 34, 0.18) 0%, rgba(237, 244, 238, 0.1) 26%, rgba(237, 244, 238, 0.56) 44%, rgba(247, 246, 238, 0.92) 67%, rgba(237, 244, 238, 0.96) 100%),
-    linear-gradient(180deg, rgba(255, 255, 250, 0.18), rgba(35, 66, 58, 0.14));
+    linear-gradient(90deg, rgba(17, 38, 34, 0.06) 0%, rgba(237, 244, 238, 0.06) 32%, rgba(237, 244, 238, 0.46) 50%, rgba(247, 246, 238, 0.9) 72%, rgba(237, 244, 238, 0.95) 100%),
+    linear-gradient(180deg, rgba(255, 255, 250, 0.06), rgba(35, 66, 58, 0.1));
 }
 
 .home-visual,
 .home-command .hero-panel,
-.home-command .side-stack,
-.home-card-row {
+.home-command .side-stack {
   position: relative;
   z-index: 1;
 }
 
 .home-visual {
   grid-column: 1;
-  grid-row: 1 / span 2;
+  grid-row: 1;
   min-height: 100%;
   border: 1px solid rgba(255, 254, 248, 0.24);
   background:
@@ -963,7 +954,7 @@ h1 {
 
 .home-command .side-stack {
   grid-column: 3;
-  grid-row: 1 / span 2;
+  grid-row: 1;
   align-content: center;
 }
 
@@ -1035,63 +1026,6 @@ h1 {
   background: #d28a5a;
 }
 
-.panel-action {
-  width: 100%;
-  margin-top: 12px;
-}
-
-.home-card-row {
-  grid-column: 1 / 3;
-  grid-row: 2;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  align-self: end;
-  padding-left: clamp(86px, 9vw, 140px);
-}
-
-.home-action-card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  gap: 4px 12px;
-  align-items: center;
-  min-height: 96px;
-  padding: 18px;
-  border: 1px solid rgba(82, 117, 104, 0.22);
-  border-radius: 2px;
-  color: #24443d;
-  background: rgba(255, 254, 248, 0.88);
-  box-shadow: 0 14px 32px rgba(55, 84, 73, 0.1);
-  text-align: left;
-}
-
-.home-action-card svg {
-  grid-row: 1 / span 2;
-  color: #5e877d;
-}
-
-.home-action-card span {
-  font-weight: 900;
-}
-
-.home-action-card small {
-  color: #73847e;
-  font-size: 12px;
-}
-
-.home-action-card:hover,
-.home-action-card:focus-visible {
-  border-color: rgba(47, 116, 103, 0.48);
-  background: rgba(255, 254, 248, 0.96);
-  transform: translateY(-1px);
-}
-
-.home-action-card:disabled {
-  cursor: not-allowed;
-  opacity: 0.62;
-}
-
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -1100,7 +1034,7 @@ h1 {
 
 @media (max-width: 840px) {
   .app-shell {
-    width: min(100% - 20px, 760px);
+    width: min(100% - 24px, 760px);
   }
 
   .topbar,
@@ -1138,8 +1072,7 @@ h1 {
   }
 
   .home-command .hero-panel,
-  .home-command .side-stack,
-  .home-card-row {
+  .home-command .side-stack {
     grid-column: 1;
     grid-row: auto;
   }
@@ -1147,11 +1080,6 @@ h1 {
   .home-command .hero-panel {
     align-self: stretch;
     min-height: 0;
-  }
-
-  .home-card-row {
-    grid-template-columns: 1fr;
-    padding-left: 0;
   }
 
   .home-bg-frame {

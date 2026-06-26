@@ -15,10 +15,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { pixelRevealCount, type AnswerResult, type LeaderboardEntry, type PublicQuestion, type Question, type SuggestedAnswer } from "@anime-master/shared";
-import homeBg1 from "./assets/home/bg-frame-1.png";
-import homeBg2 from "./assets/home/bg-frame-2.png";
-import homeBg3 from "./assets/home/bg-frame-3.png";
-import homeBg4 from "./assets/home/bg-frame-4.png";
+import homeAnimeBg from "./assets/home/home-anime-bg.png";
 
 type Page = "home" | "quiz" | "result" | "leaderboard" | "admin";
 type Stats = { questions: { fill: number; choice: number; pixel: number }; subjects: number; characters: number };
@@ -26,7 +23,6 @@ type QuizStartResponse = { sessionId: string; playerKey: string; questions: Publ
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:3000";
 const PLAYER_KEY = "anime-master.playerKey.v1";
-const HOME_BACKGROUND_IMAGES = [homeBg1, homeBg2, homeBg3, homeBg4] as const;
 
 function getPlayerKey() {
   const current = localStorage.getItem(PLAYER_KEY);
@@ -125,7 +121,7 @@ function App() {
 
       <main>
         {error && <div className="error-banner">{error}</div>}
-        {page === "home" && <HomePage stats={stats} leaderboard={leaderboard} loading={loading} onStart={startQuiz} onLeaderboard={() => navigate("leaderboard")} onAdmin={() => navigate("admin")} />}
+        {page === "home" && <HomePage stats={stats} leaderboard={leaderboard} loading={loading} onStart={startQuiz} />}
         {page === "quiz" && <QuizPage quiz={quiz} onFinish={finishQuiz} onRetry={startQuiz} />}
         {page === "result" && latestResult && <ResultPage entry={latestResult} onRetry={startQuiz} onLeaderboard={() => navigate("leaderboard")} />}
         {page === "leaderboard" && <LeaderboardPage leaderboard={leaderboard} />}
@@ -140,15 +136,11 @@ function HomePage({
   leaderboard,
   loading,
   onStart,
-  onLeaderboard,
-  onAdmin,
 }: {
   stats: Stats | null;
   leaderboard: LeaderboardEntry[];
   loading: boolean;
   onStart: () => void;
-  onLeaderboard: () => void;
-  onAdmin: () => void;
 }) {
   const total = stats ? stats.questions.fill + stats.questions.choice + stats.questions.pixel : 0;
   const topRanks = leaderboard.slice(0, 5);
@@ -168,7 +160,7 @@ function HomePage({
           <small>RANDOM RUN</small>
         </div>
         <div className="hero-mark">
-          <Sparkles size={70} strokeWidth={1.4} />
+          <ListChecks size={70} strokeWidth={1.4} />
         </div>
         <h1>随机挑战</h1>
         <p className="lead">从题库中随机抽题，完成填空、多图多选与色块猜图。提交昵称后，成绩会进入排行榜。</p>
@@ -181,10 +173,6 @@ function HomePage({
           <button className="primary-btn" onClick={onStart} disabled={loading}>
             {loading ? <Loader2 className="spin" size={18} /> : <ListChecks size={18} />}
             开始挑战
-          </button>
-          <button className="ghost-btn" onClick={onLeaderboard}>
-            <Trophy size={18} />
-            查看排行榜
           </button>
         </div>
       </div>
@@ -224,29 +212,8 @@ function HomePage({
             </div>
           ))}
           {leaderboard.length === 0 && <p className="muted">还没有成绩记录。</p>}
-          <button className="ghost-btn panel-action" onClick={onLeaderboard}>
-            查看完整排行榜
-          </button>
         </div>
       </aside>
-
-      <div className="home-card-row">
-        <button className="home-action-card" onClick={onStart} disabled={loading}>
-          <ListChecks size={26} />
-          <span>随机测试</span>
-          <small>填空 / 选择 / 色块</small>
-        </button>
-        <button className="home-action-card" onClick={onLeaderboard}>
-          <Trophy size={26} />
-          <span>成绩排行</span>
-          <small>查看最高分记录</small>
-        </button>
-        <button className="home-action-card" onClick={onAdmin}>
-          <LayoutDashboard size={26} />
-          <span>管理后台</span>
-          <small>题目与答案审议</small>
-        </button>
-      </div>
     </section>
   );
 }
@@ -266,12 +233,10 @@ function HomeBackground() {
     const render = (now: number) => {
       if (now - lastFrameAt >= frameInterval) {
         const seconds = (now - startedAt) / 1000;
-        const activeFrame = Math.floor(seconds * 0.8) % HOME_BACKGROUND_IMAGES.length;
-        root.dataset.frame = String(activeFrame);
-        root.style.setProperty("--bg-x", `${Math.sin(seconds * 0.42) * 16}px`);
-        root.style.setProperty("--bg-y", `${Math.cos(seconds * 0.31) * 8}px`);
-        root.style.setProperty("--bg-scale", String(1.035 + Math.sin(seconds * 0.22) * 0.012));
-        root.style.setProperty("--scan-x", `${(seconds * 14) % 120}%`);
+        root.style.setProperty("--bg-x", `${Math.sin(seconds * 0.08) * 10}px`);
+        root.style.setProperty("--bg-y", `${Math.cos(seconds * 0.07) * 5}px`);
+        root.style.setProperty("--bg-scale", String(1.025 + Math.sin(seconds * 0.06) * 0.006));
+        root.style.setProperty("--scan-x", `${(seconds * 2.5) % 120}%`);
         lastFrameAt = now;
       }
       raf = requestAnimationFrame(render);
@@ -282,10 +247,8 @@ function HomeBackground() {
   }, []);
 
   return (
-    <div className="home-bg-carousel" ref={rootRef} data-frame="0" aria-hidden="true">
-      {HOME_BACKGROUND_IMAGES.map((image, index) => (
-        <span key={image} className={`home-bg-frame frame-${index}`} style={{ backgroundImage: `url(${image})` }} />
-      ))}
+    <div className="home-bg-carousel" ref={rootRef} aria-hidden="true">
+      <span className="home-bg-frame" style={{ backgroundImage: `url(${homeAnimeBg})` }} />
       <i className="home-bg-scan" />
     </div>
   );
