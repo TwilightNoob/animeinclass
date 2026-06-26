@@ -125,7 +125,7 @@ function App() {
 
       <main>
         {error && <div className="error-banner">{error}</div>}
-        {page === "home" && <HomePage stats={stats} leaderboard={leaderboard} loading={loading} onStart={startQuiz} onLeaderboard={() => navigate("leaderboard")} />}
+        {page === "home" && <HomePage stats={stats} leaderboard={leaderboard} loading={loading} onStart={startQuiz} onLeaderboard={() => navigate("leaderboard")} onAdmin={() => navigate("admin")} />}
         {page === "quiz" && <QuizPage quiz={quiz} onFinish={finishQuiz} onRetry={startQuiz} />}
         {page === "result" && latestResult && <ResultPage entry={latestResult} onRetry={startQuiz} onLeaderboard={() => navigate("leaderboard")} />}
         {page === "leaderboard" && <LeaderboardPage leaderboard={leaderboard} />}
@@ -141,26 +141,37 @@ function HomePage({
   loading,
   onStart,
   onLeaderboard,
+  onAdmin,
 }: {
   stats: Stats | null;
   leaderboard: LeaderboardEntry[];
   loading: boolean;
   onStart: () => void;
   onLeaderboard: () => void;
+  onAdmin: () => void;
 }) {
   const total = stats ? stats.questions.fill + stats.questions.choice + stats.questions.pixel : 0;
+  const topRanks = leaderboard.slice(0, 5);
   return (
-    <section className="home-grid home-command">
+    <section className="home-command">
       <HomeBackground />
-      <div className="hero-panel">
-        <div className="hero-kicker">
-          <span>AM-QZ / QUIZ OPS</span>
-          <i />
-          <span>答题 · 判分 · 排行榜</span>
+      <div className="home-visual" aria-hidden="true">
+        <div className="home-rail">
+          <strong>01</strong>
+          <span>READY</span>
         </div>
-        <p className="eyebrow">TACTICAL QUIZ TERMINAL</p>
-        <h1>动漫知识作战终端</h1>
-        <p className="lead">进入一轮随机测试，完成填空、多图多选与色块猜图。提交昵称后，成绩会进入排行榜。</p>
+      </div>
+
+      <div className="hero-panel">
+        <div className="panel-label">
+          <span>进入挑战</span>
+          <small>RANDOM RUN</small>
+        </div>
+        <div className="hero-mark">
+          <Sparkles size={70} strokeWidth={1.4} />
+        </div>
+        <h1>随机挑战</h1>
+        <p className="lead">从题库中随机抽题，完成填空、多图多选与色块猜图。提交昵称后，成绩会进入排行榜。</p>
         <div className="hero-signal" aria-label="题库状态">
           <span>SUBJECTS {stats?.subjects ?? "--"}</span>
           <span>CHARACTERS {stats?.characters ?? "--"}</span>
@@ -169,36 +180,73 @@ function HomePage({
         <div className="hero-actions">
           <button className="primary-btn" onClick={onStart} disabled={loading}>
             {loading ? <Loader2 className="spin" size={18} /> : <ListChecks size={18} />}
-            启动作战测试
+            开始挑战
           </button>
           <button className="ghost-btn" onClick={onLeaderboard}>
             <Trophy size={18} />
-            查看战绩榜
+            查看排行榜
           </button>
-        </div>
-        <div className="hero-coordinate" aria-hidden="true">
-          <span>[X] 03.14</span>
-          <span>[Y] 22.06</span>
-          <span>SYNC OK</span>
         </div>
       </div>
 
       <aside className="side-stack">
+        <div className="stat-panel">
+          <div className="panel-label">
+            <span>题库概况</span>
+            <small>POOL STATUS</small>
+          </div>
+          <div className="pool-total">
+            <strong>{stats ? total.toLocaleString("zh-CN") : "--"}</strong>
+            <span>道已启用题目</span>
+          </div>
+          <div className="difficulty-bars" aria-label="题型分布">
+            <i style={{ width: stats && total ? `${(stats.questions.fill / total) * 100}%` : "33%" }} />
+            <i style={{ width: stats && total ? `${(stats.questions.choice / total) * 100}%` : "33%" }} />
+            <i style={{ width: stats && total ? `${(stats.questions.pixel / total) * 100}%` : "34%" }} />
+          </div>
+          <div className="stat-row">
+            <span>填空 {stats?.questions.fill ?? "--"}</span>
+            <span>选择 {stats?.questions.choice ?? "--"}</span>
+            <span>色块 {stats?.questions.pixel ?? "--"}</span>
+          </div>
+        </div>
+
         <div className="rank-preview">
           <div className="section-title">
             <Crosshair size={20} />
-            <h2>作战记录</h2>
+            <h2>排行榜</h2>
           </div>
-          {leaderboard.slice(0, 3).map((entry, index) => (
+          {topRanks.map((entry, index) => (
             <div className="mini-rank" key={entry.id}>
               <span>#{index + 1}</span>
               <strong>{entry.nickname}</strong>
               <em>{entry.totalScore} 分</em>
             </div>
           ))}
-          {leaderboard.length === 0 && <p className="muted">还没有成绩，第一名空着。</p>}
+          {leaderboard.length === 0 && <p className="muted">还没有成绩记录。</p>}
+          <button className="ghost-btn panel-action" onClick={onLeaderboard}>
+            查看完整排行榜
+          </button>
         </div>
       </aside>
+
+      <div className="home-card-row">
+        <button className="home-action-card" onClick={onStart} disabled={loading}>
+          <ListChecks size={26} />
+          <span>随机测试</span>
+          <small>填空 / 选择 / 色块</small>
+        </button>
+        <button className="home-action-card" onClick={onLeaderboard}>
+          <Trophy size={26} />
+          <span>成绩排行</span>
+          <small>查看最高分记录</small>
+        </button>
+        <button className="home-action-card" onClick={onAdmin}>
+          <LayoutDashboard size={26} />
+          <span>管理后台</span>
+          <small>题目与答案审议</small>
+        </button>
+      </div>
     </section>
   );
 }
