@@ -128,12 +128,20 @@ img {
 .home-bg-frame {
   position: absolute;
   inset: -3%;
-  opacity: 1;
+  opacity: 0;
   background-position: left center;
   background-size: cover;
   filter: saturate(0.88) contrast(0.95) brightness(1.02);
   transform: scale(var(--bg-scale)) translate3d(var(--bg-x), var(--bg-y), 0);
-  will-change: transform, filter;
+  transition: opacity 2400ms ease;
+  will-change: opacity, transform, filter;
+}
+
+.home-bg-carousel[data-frame="0"] .frame-0,
+.home-bg-carousel[data-frame="1"] .frame-1,
+.home-bg-carousel[data-frame="2"] .frame-2,
+.home-bg-carousel[data-frame="3"] .frame-3 {
+  opacity: 1;
 }
 
 .home-bg-scan {
@@ -865,27 +873,6 @@ h1 {
 
 .home-visual::after {
   top: 38%;
-}
-
-.home-rail {
-  position: absolute;
-  left: 28px;
-  bottom: 16%;
-  display: grid;
-  gap: 8px;
-  color: rgba(255, 254, 248, 0.84);
-}
-
-.home-rail strong {
-  font-size: 38px;
-  letter-spacing: 0;
-}
-
-.home-rail span {
-  padding-left: 2px;
-  border-left: 3px solid #d28a5a;
-  font-size: 12px;
-  font-weight: 900;
 }
 
 .home-command .hero-panel {

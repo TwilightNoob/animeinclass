@@ -16,6 +16,9 @@ import {
 } from "lucide-react";
 import { pixelRevealCount, type AnswerResult, type LeaderboardEntry, type PublicQuestion, type Question, type SuggestedAnswer } from "@anime-master/shared";
 import homeAnimeBg from "./assets/home/home-anime-bg.png";
+import homeSceneClassroom from "./assets/home/home-scene-classroom.png";
+import homeSceneFestival from "./assets/home/home-scene-festival.png";
+import homeSceneStation from "./assets/home/home-scene-station.png";
 
 type Page = "home" | "quiz" | "result" | "leaderboard" | "admin";
 type Stats = { questions: { fill: number; choice: number; pixel: number }; subjects: number; characters: number };
@@ -23,6 +26,7 @@ type QuizStartResponse = { sessionId: string; playerKey: string; questions: Publ
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:3000";
 const PLAYER_KEY = "anime-master.playerKey.v1";
+const HOME_BACKGROUND_IMAGES = [homeAnimeBg, homeSceneStation, homeSceneFestival, homeSceneClassroom] as const;
 
 function getPlayerKey() {
   const current = localStorage.getItem(PLAYER_KEY);
@@ -147,12 +151,7 @@ function HomePage({
   return (
     <section className="home-command">
       <HomeBackground />
-      <div className="home-visual" aria-hidden="true">
-        <div className="home-rail">
-          <strong>01</strong>
-          <span>READY</span>
-        </div>
-      </div>
+      <div className="home-visual" aria-hidden="true" />
 
       <div className="hero-panel">
         <div className="panel-label">
@@ -233,6 +232,8 @@ function HomeBackground() {
     const render = (now: number) => {
       if (now - lastFrameAt >= frameInterval) {
         const seconds = (now - startedAt) / 1000;
+        const activeFrame = Math.floor(seconds / 9) % HOME_BACKGROUND_IMAGES.length;
+        root.dataset.frame = String(activeFrame);
         root.style.setProperty("--bg-x", `${Math.sin(seconds * 0.08) * 10}px`);
         root.style.setProperty("--bg-y", `${Math.cos(seconds * 0.07) * 5}px`);
         root.style.setProperty("--bg-scale", String(1.025 + Math.sin(seconds * 0.06) * 0.006));
@@ -247,8 +248,10 @@ function HomeBackground() {
   }, []);
 
   return (
-    <div className="home-bg-carousel" ref={rootRef} aria-hidden="true">
-      <span className="home-bg-frame" style={{ backgroundImage: `url(${homeAnimeBg})` }} />
+    <div className="home-bg-carousel" ref={rootRef} data-frame="0" aria-hidden="true">
+      {HOME_BACKGROUND_IMAGES.map((image, index) => (
+        <span key={image} className={`home-bg-frame frame-${index}`} style={{ backgroundImage: `url(${image})` }} />
+      ))}
       <i className="home-bg-scan" />
     </div>
   );
