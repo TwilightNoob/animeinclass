@@ -2726,87 +2726,91 @@ function rotateItems<T>(items: T[], offset: number) {
 
 const cleanChoicePrompts: Record<string, string[]> = {
   water: [
-    "只看画面气息，选出更容易联想到海边、水面、港口或潮湿空气的图片。",
-    "从这些图片里选出水域、海风或潜水活动感更强的选项。",
-    "不看图注，只凭视觉印象选出更有蓝色水面、海岸或水边生活感的选项。",
+    "特征：画面带有水面、海岸或潮湿空气感。",
+    "特征：图像指向水域生活、海风或潜水活动。",
+    "特征：视觉印象里有蓝色水面、海岸或水边空间。",
   ],
   journey: [
-    "选出更像在旅途、远行、漂泊或不断移动中的图片。",
-    "找出更有边走边看世界、离开日常据点气息的选项。",
-    "只看画面气质，选出更容易让人想到远方、车站、荒野或路上的选项。",
+    "特征：画面带有远行、车站、荒野或路上感。",
+    "特征：图像呈现离开日常据点、边走边看世界的气息。",
+    "特征：画面气质指向旅途或漂泊状态。",
   ],
   supernatural: [
-    "选出更像存在怪异、术式、诅咒、魔法或超常力量的图片。",
-    "找出更不像普通现实，而像有异能、魔法或怪物规则的选项。",
-    "根据造型和画面氛围，选出更接近奇幻、怪异或超自然事件中心的选项。",
+    "特征：画面带有怪异、术式、诅咒、魔法或超常力量规则。",
+    "特征：不像普通现实，明显存在异能或怪物规则。",
+    "特征：造型和氛围处在奇幻或超自然事件中心。",
   ],
   "mecha-sf": [
-    "选出更容易让人想到机体、近未来都市、实验设施或科幻感的图片。",
-    "找出更有机械、太空、未来战争或技术失控气息的选项。",
-    "只凭画面质感，选出更像科幻设定而不是普通日常的选项。",
+    "特征：画面带有机体、近未来都市、实验设施或科幻质感。",
+    "特征：图像呈现机械、太空、未来战争或技术失控气息。",
+    "特征：画面质感属于科幻设定，而不是普通日常。",
   ],
   performance: [
-    "选出更容易让人想到舞台、演出、排练或身体表演张力的图片。",
-    "找出更像围绕表演、镜头、舞台或观众视线展开的选项。",
-    "只看人物姿态和画面张力，选出更有登台、演出或展示感的选项。",
+    "特征：画面带有舞台、演出、排练或身体表演张力。",
+    "特征：图像围绕表演、镜头、舞台或观众视线展开。",
+    "特征：人物姿态和画面张力具有登台或展示感。",
   ],
   work: [
-    "选出更像和工作现场、制作流程、服务业或职业压力有关的图片。",
-    "找出更有工位、后台、店铺或成年人工作气息的选项。",
-    "只看画面氛围，选出更像角色正在被工作、委托或现场事务推着走的选项。",
+    "特征：画面指向工作现场、制作流程、服务业或职业压力。",
+    "特征：图像带有工位、后台、店铺或成年人工作气息。",
+    "特征：画面氛围像被工作、委托或现场事务推动。",
   ],
   surreal: [
-    "选出画面气质更古怪、更像梦境、幻觉或现实边界被扭曲的图片。",
-    "找出更不稳定、更有实验感或意识流味道的选项。",
-    "只看色彩和构图气质，选出更像现实规则随时会变形的选项。",
+    "特征：画面带有梦境、幻觉或现实边界被扭曲的气质。",
+    "特征：图像呈现不稳定、实验感或意识流味道。",
+    "特征：色彩和构图像现实规则随时会变形。",
   ],
   traditional: [
-    "选出更容易让人想到旧街、神怪传闻、传统空间或古风生活气息的图片。",
-    "找出更有民俗、老房子、手艺或非现代都市感的选项。",
-    "只看画面气质，选出更接近传统场所、乡土记忆或古典怪谈的选项。",
+    "特征：画面带有旧街、神怪传闻、传统空间或古风生活气息。",
+    "特征：图像呈现民俗、老房子、手艺或非现代都市感。",
+    "特征：画面气质接近传统场所、乡土记忆或古典怪谈。",
   ],
   "school-club": [
-    "选出更像围绕学校、社团、放学后关系或同伴活动展开的图片。",
-    "找出更有教室、部室、练习或青春群像气息的选项。",
-    "只看人物年龄感和场景气质，选出更像校园或社团故事的选项。",
+    "特征：画面围绕学校、社团、放学后关系或同伴活动展开。",
+    "特征：图像带有教室、部室、练习或青春群像气息。",
+    "特征：年龄感和场景气质像校园或社团故事。",
   ],
   battle: [
-    "选出更像会出现正面对抗、战斗队伍或高风险冲突的图片。",
-    "找出更有战斗、追逐、敌我阵营或危险任务气息的选项。",
-    "只凭人物造型和画面张力，选出更不像平稳日常、而像冲突现场的选项。",
+    "特征：画面像会出现正面对抗、战斗队伍或高风险冲突。",
+    "特征：图像带有战斗、追逐、敌我阵营或危险任务气息。",
+    "特征：人物造型和画面张力不像平稳日常，而像冲突现场。",
   ],
 };
 
 const scoreChoiceDirections = [
-  { id: "over-82", prompt: "从 8 张图里选出本地题库中 Bangumi 评分大致高于 8.2 的作品。", correctIds: ["img-mushishi", "img-ping-pong", "img-fullmetal", "img-shirobako", "img-march-lion"], requiredCount: 5 },
-  { id: "over-80", prompt: "从 8 张图里选出本地题库中 Bangumi 评分大致高于 8.0 的作品。", correctIds: ["img-hibike", "img-odd-taxi", "img-evangelion", "img-bocchi"], requiredCount: 4 },
-  { id: "over-78-real", prompt: "选出评分较高、且主要舞台更接近现实或现实职业活动的作品。", correctIds: ["img-ping-pong", "img-shirobako", "img-hibike"], requiredCount: 3 },
-  { id: "over-78-weird", prompt: "选出评分较高、同时视觉或世界观气质明显偏怪异的作品。", correctIds: ["img-mushishi", "img-mononoke", "img-lain", "img-kaiba"], requiredCount: 4 },
-  { id: "over-75-battle", prompt: "选出评分大致高于 7.5、并且冲突或战斗规则很核心的作品。", correctIds: ["img-fullmetal", "img-railgun", "img-code-geass", "img-made-abyss"], requiredCount: 4 },
-  { id: "over-75-sf", prompt: "选出评分大致高于 7.5、并且科幻或技术失控感更强的作品。", correctIds: ["img-evangelion", "img-lain", "img-kaiba"], requiredCount: 3 },
-  { id: "over-75-performance", prompt: "选出评分大致高于 7.5、并且和演奏、舞台或表演活动关系更近的作品。", correctIds: ["img-hibike", "img-bocchi", "img-k-on", "img-beck"], requiredCount: 4 },
-  { id: "over-75-travel", prompt: "选出评分不低、画面意象更接近远行、旅途或漂泊的作品。", correctIds: ["img-mushishi", "img-kino", "img-aria"], requiredCount: 3 },
-  { id: "over-76-quiet", prompt: "选出评分不低、节奏相对克制或留白感更强的作品。", correctIds: ["img-mushishi", "img-march-lion", "img-natsume", "img-yuru-camp"], requiredCount: 4 },
-  { id: "over-76-stylized", prompt: "选出评分大致高于 7.6、并且视觉风格非常容易被记住的作品。", correctIds: ["img-ping-pong", "img-mononoke", "img-land-lustrous", "img-lain", "img-kaiba"], requiredCount: 5 },
-  { id: "around-70", prompt: "选出本地题库里评分大致在 7.0 到 7.4 附近的作品。", correctIds: ["img-naruto", "img-sonny-boy", "img-demon-slayer"], requiredCount: 3 },
-  { id: "below-75", prompt: "选出本地题库里评分大致不高于 7.5、但辨识度仍然很高的作品。", correctIds: ["img-demon-slayer", "img-naruto", "img-sonny-boy"], requiredCount: 3 },
-  { id: "score-water", prompt: "选出评分不低、同时水域或海边意象更强的作品。", correctIds: ["img-aria", "img-nagi-asu", "img-amanchu"], requiredCount: 3 },
-  { id: "score-cult", prompt: "选出评分不低、同时更偏小众审美或作者性气质的作品。", correctIds: ["img-texhnolyze", "img-lain", "img-kaiba", "img-tatami"], requiredCount: 4 },
+  { id: "over-82-quiet", prompt: "条件：Bangumi 评分大致高于 8.2，且画面气质更安静留白。", correctIds: ["img-mushishi", "img-march-lion"], excludeIds: ["img-ping-pong", "img-fullmetal", "img-shirobako"], requiredCount: 2 },
+  { id: "over-80-music", prompt: "条件：Bangumi 评分大致高于 8.0，且和乐器演奏或乐队活动关系最直接。", correctIds: ["img-hibike", "img-bocchi"], excludeIds: ["img-odd-taxi", "img-evangelion"], requiredCount: 2 },
+  { id: "over-78-work", prompt: "条件：评分较高，且指向现实职业现场或制作流程。", correctIds: ["img-shirobako"], excludeIds: ["img-ping-pong", "img-hibike"], requiredCount: 1 },
+  { id: "over-78-weird", prompt: "条件：评分较高，且带有怪谈式视觉和非现实气质。", correctIds: ["img-mushishi", "img-mononoke"], excludeIds: ["img-lain", "img-kaiba"], requiredCount: 2 },
+  { id: "over-75-battle-rule", prompt: "条件：评分大致高于 7.5，且战斗规则与阵营冲突是核心。", correctIds: ["img-fullmetal", "img-code-geass"], excludeIds: ["img-railgun", "img-made-abyss"], requiredCount: 2 },
+  { id: "over-75-tech", prompt: "条件：评分大致高于 7.5，且带有技术失控或电子网络不安感。", correctIds: ["img-lain"], excludeIds: ["img-evangelion", "img-kaiba"], requiredCount: 1 },
+  { id: "over-75-stage", prompt: "条件：评分大致高于 7.5，且更接近舞台、排练或公开表演。", correctIds: ["img-hibike", "img-bocchi"], excludeIds: ["img-k-on", "img-beck"], requiredCount: 2 },
+  { id: "over-75-travel", prompt: "条件：评分不低，且带有独自远行或旅途观察气质。", correctIds: ["img-mushishi", "img-kino"], excludeIds: ["img-aria"], requiredCount: 2 },
+  { id: "over-76-healing", prompt: "条件：评分不低，且更接近日常疗愈与人与非人相遇。", correctIds: ["img-natsume"], excludeIds: ["img-mushishi", "img-march-lion", "img-yuru-camp"], requiredCount: 1 },
+  { id: "over-76-stylized", prompt: "条件：评分大致高于 7.6，且拥有非常强烈实验性视觉风格。", correctIds: ["img-ping-pong", "img-mononoke"], excludeIds: ["img-land-lustrous", "img-lain", "img-kaiba"], requiredCount: 2 },
+  { id: "around-70-shonen", prompt: "条件：本地题库评分约 7.0 到 7.4，且少年战斗辨识度很高。", correctIds: ["img-naruto"], excludeIds: ["img-sonny-boy", "img-demon-slayer"], requiredCount: 1 },
+  { id: "below-75-action", prompt: "条件：评分大致不高于 7.5，但动作场面辨识度很强。", correctIds: ["img-demon-slayer"], excludeIds: ["img-naruto", "img-sonny-boy"], requiredCount: 1 },
+  { id: "score-water", prompt: "条件：评分不低，且有水边城镇或海边生活意象。", correctIds: ["img-aria", "img-nagi-asu"], excludeIds: ["img-amanchu"], requiredCount: 2 },
+  { id: "score-cult", prompt: "条件：评分不低，且更偏小众作者性和阴郁科幻审美。", correctIds: ["img-texhnolyze", "img-lain"], excludeIds: ["img-kaiba", "img-tatami"], requiredCount: 2 },
 ];
 
 function promptForChoice(motif: ChoiceMotif, index: number, requiredCount: number) {
   const prompts = cleanChoicePrompts[motif.tag] ?? motif.prompts;
   const base = prompts[Math.floor(index / choiceMotifs.length) % prompts.length];
-  const focusNotes = ["人物造型", "背景空间", "色彩氛围", "动作姿态"];
+  const focusNotes =
+    requiredCount === 1
+      ? ["人物造型", "背景空间", "色彩氛围", "动作姿态"]
+      : ["共同的人物造型", "共同的背景空间", "共同的色彩氛围", "共同的动作姿态"];
   const focus = focusNotes[Math.floor(index / (choiceMotifs.length * prompts.length)) % focusNotes.length];
-  return `${base} 请选择 ${requiredCount} 个。线索侧重：${focus}。`;
+  const action = requiredCount === 1 ? "请选择最符合的 1 个。" : "请选择共同符合的 2 个。";
+  return `${base} ${action}线索侧重：${focus}。`;
 }
 
 function makeChoiceQuestions(): Question[] {
   const imagePool = uniqueChoiceImages();
   const motifQuestions: Question[] = Array.from({ length: 120 }, (_, index) => {
     const motif = choiceMotifs[index % choiceMotifs.length];
-    const requiredCount = 3 + (index % 3);
+    const requiredCount = 1 + (index % 2);
     const prompt = promptForChoice(motif, index, requiredCount);
     const correctItems = rotateItems(
       motif.correctIds.map((id) => imagePool.find((item) => item.id === id)).filter((item): item is ChoiceImageSeed => Boolean(item)),
@@ -2841,15 +2845,16 @@ function makeChoiceQuestions(): Question[] {
       .filter((item): item is ChoiceImageSeed => Boolean(item))
       .slice(0, direction.requiredCount);
     const correctIds = new Set(correctItems.map((item) => item.id));
+    const excludedIds = new Set([...(direction.excludeIds ?? []), ...direction.correctIds]);
     const distractors = rotateItems(
-      imagePool.filter((item) => !correctIds.has(item.id) && !direction.correctIds.includes(item.id)),
+      imagePool.filter((item) => !correctIds.has(item.id) && !excludedIds.has(item.id)),
       index * 11,
     ).slice(0, 8 - correctItems.length);
     const options = rotateItems([...correctItems, ...distractors], index + 2);
     return {
       id: `choice-score-${String(index + 1).padStart(2, "0")}-${direction.id}`,
       type: "choice",
-      prompt: `${direction.prompt} 请选择 ${correctItems.length} 个。`,
+      prompt: `${direction.prompt} ${correctItems.length === 1 ? "请选择最符合的 1 个。" : "请选择共同符合的 2 个。"}`,
       difficulty: index % 4 === 0 ? "easy" : index % 3 === 0 ? "hard" : "normal",
       tags: ["new-choice", "bangumi-score", direction.id],
       enabled: true,
