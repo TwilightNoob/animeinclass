@@ -24,7 +24,7 @@ type Page = "home" | "quiz" | "result" | "leaderboard" | "admin";
 type Stats = { questions: { fill: number; choice: number; pixel: number }; subjects: number; characters: number };
 type QuizStartResponse = { sessionId: string; playerKey: string; questions: PublicQuestion[] };
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:3000";
+const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "";
 const PLAYER_KEY = "anime-master.playerKey.v1";
 const HOME_BACKGROUND_IMAGES = [homeAnimeBg, homeSceneStation, homeSceneFestival, homeSceneClassroom] as const;
 

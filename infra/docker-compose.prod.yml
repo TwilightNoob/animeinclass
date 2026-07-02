@@ -1,0 +1,76 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-anime_master}
+      POSTGRES_USER: ${POSTGRES_USER:-anime_master}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - anime-master-postgres-prod:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-anime_master} -d ${POSTGRES_DB:-anime_master}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  db-setup:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      target: api-gateway
+    profiles: ["setup"]
+    env_file:
+      - path: ./.env.production
+        required: false
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-anime_master}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-anime_master}
+    command: sh -c "npx prisma db push && npm run db:seed"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api-gateway:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      target: api-gateway
+    restart: unless-stopped
+    env_file:
+      - path: ./.env.production
+        required: false
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-anime_master}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-anime_master}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:-}
+      CORS_ORIGIN: ${CORS_ORIGIN:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    expose:
+      - "3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/health >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      target: web
+      args:
+        VITE_API_BASE_URL: ""
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+
+volumes:
+  anime-master-postgres-prod:

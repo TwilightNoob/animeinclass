@@ -26,7 +26,9 @@ import {
 const PORT = Number(process.env.PORT ?? 3000);
 const JWT_SECRET = process.env.JWT_SECRET ?? "anime-master-local-secret";
 const ADMIN_USER = process.env.ADMIN_USER ?? "admin";
-const ADMIN_PASSWORD_HASH = process.env.ADMIN_PASSWORD_HASH ?? hashSync("anime-admin", 12);
+const ADMIN_PASSWORD_HASH = process.env.ADMIN_PASSWORD_HASH || hashSync(process.env.ADMIN_PASSWORD || "anime-admin", 12);
+const CORS_ORIGIN = process.env.CORS_ORIGIN?.split(",").map((origin) => origin.trim()).filter(Boolean);
+const COOKIE_SECURE = process.env.COOKIE_SECURE === "true";
 const QUESTION_COUNTS: Record<QuestionType, number> = { fill: 3, choice: 6, pixel: 3 };
 
 type Store = {
@@ -133,7 +135,7 @@ function requireAdmin(token?: string) {
 
 const app = Fastify({ logger: true });
 await app.register(cors, {
-  origin: true,
+  origin: CORS_ORIGIN?.length ? CORS_ORIGIN : true,
   credentials: true,
 });
 await app.register(cookie);
@@ -314,6 +316,7 @@ app.post<{ Body: { username: string; password: string } }>("/api/admin/login", a
   reply.setCookie("admin_token", token, {
     httpOnly: true,
     sameSite: "lax",
+    secure: COOKIE_SECURE,
     path: "/",
   });
   return { ok: true, token };
