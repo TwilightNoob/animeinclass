@@ -82,6 +82,7 @@ function toQuestion(row: DbQuestion): Question {
       id: choice.id,
       imageUrl: choice.imageUrl,
       imageKind: choice.imageKind as Question["choices"][number]["imageKind"],
+      label: choice.label ?? undefined,
       subjectId: choice.subjectId ?? undefined,
       characterId: choice.characterId ?? undefined,
       isCorrect: choice.isCorrect,
@@ -209,28 +210,29 @@ async function dbRebuildSeed() {
             maxAttempts: question.maxAttempts,
             source: question.source,
             imageUrl: question.imageUrl,
-            answers: {
-              create: question.answers.map((answer) => ({
-                id: answer.id,
-                text: answer.text,
-                aliases: answer.aliases,
-                answerGroup: answer.answerGroup,
-                subjectId: answer.subjectId && subjectIds.has(answer.subjectId) ? answer.subjectId : undefined,
-                characterId: answer.characterId && characterIds.has(answer.characterId) ? answer.characterId : undefined,
-              })),
-            },
-            choices: {
-              create: question.choices.map((choice) => ({
-                id: choice.id,
-                imageUrl: choice.imageUrl,
-                imageKind: choice.imageKind,
-                subjectId: choice.subjectId && subjectIds.has(choice.subjectId) ? choice.subjectId : undefined,
-                characterId: choice.characterId && characterIds.has(choice.characterId) ? choice.characterId : undefined,
-                isCorrect: choice.isCorrect,
-              })),
-            },
+          answers: {
+            create: question.answers.map((answer) => ({
+              id: answer.id,
+              text: answer.text,
+              aliases: answer.aliases,
+              answerGroup: answer.answerGroup,
+              subjectId: answer.subjectId && subjectIds.has(answer.subjectId) ? answer.subjectId : undefined,
+              characterId: answer.characterId && characterIds.has(answer.characterId) ? answer.characterId : undefined,
+            })),
           },
-        });
+          choices: {
+            create: question.choices.map((choice) => ({
+              id: choice.id,
+              imageUrl: choice.imageUrl,
+              imageKind: choice.imageKind,
+              label: choice.label,
+              subjectId: choice.subjectId && subjectIds.has(choice.subjectId) ? choice.subjectId : undefined,
+              characterId: choice.characterId && characterIds.has(choice.characterId) ? choice.characterId : undefined,
+              isCorrect: choice.isCorrect,
+            })),
+          },
+        },
+      });
       }
     },
     { timeout: 60_000 },

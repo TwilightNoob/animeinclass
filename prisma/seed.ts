@@ -93,6 +93,7 @@ async function main() {
           questionId: question.id,
           imageUrl: choice.imageUrl,
           imageKind: choice.imageKind,
+          label: choice.label,
           subjectId: choice.subjectId && subjectIds.has(choice.subjectId) ? choice.subjectId : undefined,
           characterId: choice.characterId && characterIds.has(choice.characterId) ? choice.characterId : undefined,
           isCorrect: choice.isCorrect,

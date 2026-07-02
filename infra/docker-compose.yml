@@ -18,7 +18,7 @@ services:
   api-gateway:
     image: node:22-alpine
     working_dir: /workspace
-    command: sh -c "npm install && npm run build -w @anime-master/shared && npm run dev:api"
+    command: sh -c "npm install && npm run db:generate && npm run build -w @anime-master/shared && npm run dev:api"
     environment:
       DATABASE_URL: postgresql://anime_master:anime_master@postgres:5432/anime_master
       JWT_SECRET: anime-master-compose-secret
@@ -33,7 +33,7 @@ services:
   content-service:
     image: node:22-alpine
     working_dir: /workspace
-    command: sh -c "npm install && npm run build -w @anime-master/shared && npm run dev -w @anime-master/content-service"
+    command: sh -c "npm install && npm run db:generate && npm run build -w @anime-master/shared && npm run dev -w @anime-master/content-service"
     volumes:
       - ..:/workspace
     depends_on:
@@ -43,7 +43,7 @@ services:
   quiz-service:
     image: node:22-alpine
     working_dir: /workspace
-    command: sh -c "npm install && npm run build -w @anime-master/shared && npm run dev -w @anime-master/quiz-service"
+    command: sh -c "npm install && npm run db:generate && npm run build -w @anime-master/shared && npm run dev -w @anime-master/quiz-service"
     volumes:
       - ..:/workspace
     depends_on:

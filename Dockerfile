@@ -12,6 +12,7 @@ COPY services/importer/package.json services/importer/package.json
 COPY prisma/schema.prisma prisma/schema.prisma
 
 RUN npm ci
+RUN npm run db:generate
 
 COPY apps apps
 COPY packages packages
