@@ -81,5 +81,5 @@ Get-Content anime_master_backup.sql | docker compose --env-file infra/.env.produ
 
 ## 当前限制
 
-- 当前 API Gateway 运行时仍使用内存题库和排行榜，PostgreSQL schema 与 seed 已准备，但答题会话、排行榜和后台修改还没有完全切到数据库持久化。公开上线前如需保留长期排行榜，应先完成 API 的 Prisma 持久化改造。
+- API Gateway 在设置 `DATABASE_URL` 时会使用 PostgreSQL 持久化题库、答题会话、排行榜、题目启停和用户答案建议；未设置 `DATABASE_URL` 时仍保留内存 fallback 方便本地调试。
 - 动漫相关远程图片依赖上游站点可访问性。正式公开站点建议后续加入图片缓存、下架机制和素材来源记录。

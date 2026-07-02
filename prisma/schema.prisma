@@ -169,6 +169,18 @@ model QuestionExposure {
   score      Int      @default(0)
 }
 
+model SuggestedAnswer {
+  id                String    @id
+  questionId        String
+  questionPrompt    String
+  playerKey         String
+  rawAnswer         String
+  normalizedAnswers String[]
+  status            String
+  createdAt         DateTime  @default(now())
+  reviewedAt        DateTime?
+}
+
 model AdminUser {
   id           String   @id
   username     String   @unique

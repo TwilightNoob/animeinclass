@@ -9,6 +9,11 @@ async function main() {
   const subjectIds = new Set(seed.subjects.map((subject) => subject.id));
   const characterIds = new Set(seed.characters.map((character) => character.id));
 
+  await prisma.answerAttempt.deleteMany();
+  await prisma.quizSessionQuestion.deleteMany();
+  await prisma.quizSession.deleteMany();
+  await prisma.questionExposure.deleteMany();
+  await prisma.suggestedAnswer.deleteMany();
   await prisma.questionAnswer.deleteMany();
   await prisma.questionChoice.deleteMany();
   await prisma.question.deleteMany();
