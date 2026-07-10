@@ -8,13 +8,13 @@ export const metadata: Metadata = {
   openGraph: {
     title: "动漫高手｜二次元知识挑战",
     description: "动漫知识闯关、角色识别、像素猜图和实时排行榜。",
-    images: [{ url: "/og.png", width: 1200, height: 630 }],
+    images: [{ url: "/og.webp", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
     title: "动漫高手｜二次元知识挑战",
     description: "动漫知识闯关、角色识别、像素猜图和实时排行榜。",
-    images: ["/og.png"],
+    images: ["/og.webp"],
   },
 };
 

@@ -17,10 +17,10 @@ import {
   Trophy,
 } from "lucide-react";
 import { pixelRevealCount, type AnswerResult, type LeaderboardEntry, type PublicQuestion, type Question, type SuggestedAnswer } from "@anime-master/shared";
-import homeAnimeBg from "./assets/home/home-anime-bg.png";
-import homeSceneClassroom from "./assets/home/home-scene-classroom.png";
-import homeSceneFestival from "./assets/home/home-scene-festival.png";
-import homeSceneStation from "./assets/home/home-scene-station.png";
+import homeAnimeBg from "./assets/home/home-anime-bg.webp";
+import homeSceneClassroom from "./assets/home/home-scene-classroom.webp";
+import homeSceneFestival from "./assets/home/home-scene-festival.webp";
+import homeSceneStation from "./assets/home/home-scene-station.webp";
 
 type Page = "home" | "quiz" | "result" | "leaderboard" | "admin";
 type Stats = { questions: { fill: number; choice: number; pixel: number }; subjects: number; characters: number };
